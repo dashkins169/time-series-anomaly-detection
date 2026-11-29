@@ -19,9 +19,12 @@ License: see nab/LICENSE.txt.
 
 Source: https://github.com/alan-turing-institute/TCPD
 
-TCPD datasets may have different redistribution terms.
-Their files are not included in the public repository
-until the applicable licenses have been verified.
+Eight selected TCPD time series are included in this repository.
+
+See tcpd/README.md for sources, licenses and attribution.
+
+Three additional files are kept outside Git pending
+clarification of redistribution conditions.
 
 ## Reproducibility
 
