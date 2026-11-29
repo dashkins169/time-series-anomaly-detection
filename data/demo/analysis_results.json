@@ -1,0 +1,391 @@
+{
+  "configuration_id": "demo_series_v1",
+  "input_source": "the rounded values stored in the four demo CSV files",
+  "change_point_tolerance": 3,
+  "scenarios": {
+    "normal": {
+      "file": "normal.csv",
+      "profiles": {
+        "fast": {
+          "success": true,
+          "anomaly_method": "mad",
+          "anomaly_count": 0,
+          "anomaly_indices": [],
+          "anomaly_timestamps": [],
+          "anomaly_metrics": {
+            "true_positive": 0,
+            "false_positive": 0,
+            "false_negative": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "mean_localization_error": null,
+            "tolerance": 0
+          },
+          "change_point_method": "pelt",
+          "change_point_count": 2,
+          "change_point_indices": [
+            150,
+            160
+          ],
+          "change_point_timestamps": [
+            "2025-01-07T06:00:00",
+            "2025-01-07T16:00:00"
+          ],
+          "change_point_metrics": {
+            "true_positive": 0,
+            "false_positive": 2,
+            "false_negative": 0,
+            "precision": 0.0,
+            "recall": 1.0,
+            "f1": 0.0,
+            "mean_localization_error": null,
+            "tolerance": 3
+          }
+        },
+        "quality": {
+          "success": true,
+          "anomaly_method": "iqr",
+          "anomaly_count": 2,
+          "anomaly_indices": [
+            24,
+            153
+          ],
+          "anomaly_timestamps": [
+            "2025-01-02T00:00:00",
+            "2025-01-07T09:00:00"
+          ],
+          "anomaly_metrics": {
+            "true_positive": 0,
+            "false_positive": 2,
+            "false_negative": 0,
+            "precision": 0.0,
+            "recall": 1.0,
+            "f1": 0.0,
+            "mean_localization_error": null,
+            "tolerance": 0
+          },
+          "change_point_method": "pelt_rbf",
+          "change_point_count": 0,
+          "change_point_indices": [],
+          "change_point_timestamps": [],
+          "change_point_metrics": {
+            "true_positive": 0,
+            "false_positive": 0,
+            "false_negative": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "mean_localization_error": null,
+            "tolerance": 3
+          }
+        }
+      }
+    },
+    "anomalies": {
+      "file": "anomalies.csv",
+      "profiles": {
+        "fast": {
+          "success": true,
+          "anomaly_method": "mad",
+          "anomaly_count": 5,
+          "anomaly_indices": [
+            43,
+            97,
+            164,
+            231,
+            270
+          ],
+          "anomaly_timestamps": [
+            "2025-01-02T19:00:00",
+            "2025-01-05T01:00:00",
+            "2025-01-07T20:00:00",
+            "2025-01-10T15:00:00",
+            "2025-01-12T06:00:00"
+          ],
+          "anomaly_metrics": {
+            "true_positive": 5,
+            "false_positive": 0,
+            "false_negative": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "mean_localization_error": 0.0,
+            "tolerance": 0
+          },
+          "change_point_method": "pelt",
+          "change_point_count": 2,
+          "change_point_indices": [
+            230,
+            240
+          ],
+          "change_point_timestamps": [
+            "2025-01-10T14:00:00",
+            "2025-01-11T00:00:00"
+          ],
+          "change_point_metrics": {
+            "true_positive": 0,
+            "false_positive": 2,
+            "false_negative": 0,
+            "precision": 0.0,
+            "recall": 1.0,
+            "f1": 0.0,
+            "mean_localization_error": null,
+            "tolerance": 3
+          }
+        },
+        "quality": {
+          "success": true,
+          "anomaly_method": "iqr",
+          "anomaly_count": 8,
+          "anomaly_indices": [
+            43,
+            63,
+            97,
+            164,
+            215,
+            231,
+            270,
+            273
+          ],
+          "anomaly_timestamps": [
+            "2025-01-02T19:00:00",
+            "2025-01-03T15:00:00",
+            "2025-01-05T01:00:00",
+            "2025-01-07T20:00:00",
+            "2025-01-09T23:00:00",
+            "2025-01-10T15:00:00",
+            "2025-01-12T06:00:00",
+            "2025-01-12T09:00:00"
+          ],
+          "anomaly_metrics": {
+            "true_positive": 5,
+            "false_positive": 3,
+            "false_negative": 0,
+            "precision": 0.625,
+            "recall": 1.0,
+            "f1": 0.7692307692307693,
+            "mean_localization_error": 0.0,
+            "tolerance": 0
+          },
+          "change_point_method": "pelt_rbf",
+          "change_point_count": 0,
+          "change_point_indices": [],
+          "change_point_timestamps": [],
+          "change_point_metrics": {
+            "true_positive": 0,
+            "false_positive": 0,
+            "false_negative": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "mean_localization_error": null,
+            "tolerance": 3
+          }
+        }
+      }
+    },
+    "change_points": {
+      "file": "change_points.csv",
+      "profiles": {
+        "fast": {
+          "success": true,
+          "anomaly_method": "mad",
+          "anomaly_count": 0,
+          "anomaly_indices": [],
+          "anomaly_timestamps": [],
+          "anomaly_metrics": {
+            "true_positive": 0,
+            "false_positive": 0,
+            "false_negative": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "mean_localization_error": null,
+            "tolerance": 0
+          },
+          "change_point_method": "pelt",
+          "change_point_count": 4,
+          "change_point_indices": [
+            70,
+            75,
+            145,
+            215
+          ],
+          "change_point_timestamps": [
+            "2025-01-03T22:00:00",
+            "2025-01-04T03:00:00",
+            "2025-01-07T01:00:00",
+            "2025-01-09T23:00:00"
+          ],
+          "change_point_metrics": {
+            "true_positive": 3,
+            "false_positive": 1,
+            "false_negative": 0,
+            "precision": 0.75,
+            "recall": 1.0,
+            "f1": 0.8571428571428571,
+            "mean_localization_error": 1.3333333333333333,
+            "tolerance": 3
+          }
+        },
+        "quality": {
+          "success": true,
+          "anomaly_method": "iqr",
+          "anomaly_count": 0,
+          "anomaly_indices": [],
+          "anomaly_timestamps": [],
+          "anomaly_metrics": {
+            "true_positive": 0,
+            "false_positive": 0,
+            "false_negative": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "mean_localization_error": null,
+            "tolerance": 0
+          },
+          "change_point_method": "pelt_rbf",
+          "change_point_count": 3,
+          "change_point_indices": [
+            75,
+            145,
+            215
+          ],
+          "change_point_timestamps": [
+            "2025-01-04T03:00:00",
+            "2025-01-07T01:00:00",
+            "2025-01-09T23:00:00"
+          ],
+          "change_point_metrics": {
+            "true_positive": 3,
+            "false_positive": 0,
+            "false_negative": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "mean_localization_error": 1.6666666666666667,
+            "tolerance": 3
+          }
+        }
+      }
+    },
+    "mixed": {
+      "file": "mixed.csv",
+      "profiles": {
+        "fast": {
+          "success": true,
+          "anomaly_method": "mad",
+          "anomaly_count": 4,
+          "anomaly_indices": [
+            35,
+            125,
+            205,
+            258
+          ],
+          "anomaly_timestamps": [
+            "2025-01-02T11:00:00",
+            "2025-01-06T05:00:00",
+            "2025-01-09T13:00:00",
+            "2025-01-11T18:00:00"
+          ],
+          "anomaly_metrics": {
+            "true_positive": 4,
+            "false_positive": 0,
+            "false_negative": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "mean_localization_error": 0.0,
+            "tolerance": 0
+          },
+          "change_point_method": "pelt",
+          "change_point_count": 11,
+          "change_point_indices": [
+            30,
+            35,
+            40,
+            95,
+            125,
+            135,
+            150,
+            190,
+            215,
+            255,
+            260
+          ],
+          "change_point_timestamps": [
+            "2025-01-02T06:00:00",
+            "2025-01-02T11:00:00",
+            "2025-01-02T16:00:00",
+            "2025-01-04T23:00:00",
+            "2025-01-06T05:00:00",
+            "2025-01-06T15:00:00",
+            "2025-01-07T06:00:00",
+            "2025-01-08T22:00:00",
+            "2025-01-09T23:00:00",
+            "2025-01-11T15:00:00",
+            "2025-01-11T20:00:00"
+          ],
+          "change_point_metrics": {
+            "true_positive": 2,
+            "false_positive": 9,
+            "false_negative": 0,
+            "precision": 0.18181818181818182,
+            "recall": 1.0,
+            "f1": 0.3076923076923077,
+            "mean_localization_error": 1.5,
+            "tolerance": 3
+          }
+        },
+        "quality": {
+          "success": true,
+          "anomaly_method": "iqr",
+          "anomaly_count": 4,
+          "anomaly_indices": [
+            35,
+            125,
+            205,
+            258
+          ],
+          "anomaly_timestamps": [
+            "2025-01-02T11:00:00",
+            "2025-01-06T05:00:00",
+            "2025-01-09T13:00:00",
+            "2025-01-11T18:00:00"
+          ],
+          "anomaly_metrics": {
+            "true_positive": 4,
+            "false_positive": 0,
+            "false_negative": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "mean_localization_error": 0.0,
+            "tolerance": 0
+          },
+          "change_point_method": "pelt_rbf",
+          "change_point_count": 2,
+          "change_point_indices": [
+            95,
+            190
+          ],
+          "change_point_timestamps": [
+            "2025-01-04T23:00:00",
+            "2025-01-08T22:00:00"
+          ],
+          "change_point_metrics": {
+            "true_positive": 2,
+            "false_positive": 0,
+            "false_negative": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "mean_localization_error": 1.5,
+            "tolerance": 3
+          }
+        }
+      }
+    }
+  }
+}

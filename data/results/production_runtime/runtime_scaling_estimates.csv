@@ -1,0 +1,3 @@
+method,lengths,min_series_length,max_series_length,log_log_slope,log_log_intercept,r_squared
+pelt,2,5000,10000,1.617584143,-15.97450935,1
+window,2,5000,10000,0.9814302076,-12.29684171,1

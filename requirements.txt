@@ -1,0 +1,14 @@
+# Runtime dependencies for the analytical layer.
+numpy==2.0.2
+pandas==2.2.3
+scipy==1.13.1
+ruptures==1.1.10
+matplotlib==3.9.4
+
+# Web-layer dependency used by the group project.
+Flask==3.0.3
+
+# Test and notebook tooling.
+pytest==8.4.2
+jupyter==1.0.0
+ipykernel==6.29.4

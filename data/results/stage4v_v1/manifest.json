@@ -1,0 +1,119 @@
+{
+  "configuration_id": "stage4v_v1",
+  "created_at_utc": "2026-11-29T01:44:21.473267+00:00",
+  "purpose": "Reproducible stage 4V anomaly sensitivity and full fast-service runtime measurements",
+  "sensitivity": {
+    "seeds": [
+      4101,
+      4102,
+      4103,
+      4104,
+      4105,
+      4106,
+      4107,
+      4108,
+      4109,
+      4110,
+      4111,
+      4112,
+      4113,
+      4114,
+      4115,
+      4116,
+      4117,
+      4118,
+      4119,
+      4120
+    ],
+    "series_length": 300,
+    "noise": "independent N(0, 1) observations",
+    "detectors": {
+      "mad": {
+        "threshold": 3.5
+      },
+      "iqr": {
+        "multiplier": 1.5
+      },
+      "rolling_mad": {
+        "threshold": 5.0,
+        "window_size": 7
+      }
+    },
+    "scenarios": {
+      "isolated_3sigma": "three additive anomalies of amplitude 3 with independently sampled signs; one position from each half-open interval [20,80), [110,180), [210,280)",
+      "isolated_5sigma": "same generation with amplitude 5",
+      "isolated_8sigma": "same generation with amplitude 8",
+      "stationary": "noise only; no true anomalies",
+      "close_5sigma": "start sampled from [30,260); anomalies at start, start+2, start+4 with one shared sampled sign and amplitude 5",
+      "trend": "noise plus a linear trend from -3 to 3; no true anomalies",
+      "seasonality": "noise plus 3*sin(2*pi*t/30); no true anomalies"
+    },
+    "metric": "app.analysis.metrics.evaluate_anomalies: exact one-to-one index matching (tolerance 0)",
+    "aggregation": {
+      "pooled": "sum TP/FP/FN first, then compute precision/recall/F1",
+      "macro": "arithmetic mean of per-seed precision/recall/F1",
+      "empty_truth": "project convention: precision/recall/F1 are 1 when truth and predictions are both empty; recall is 1 and F1 is 0 when truth is empty but predictions are present"
+    },
+    "determinism": "Quality metrics are deterministic for fixed code, dependency versions and seeds"
+  },
+  "runtime": {
+    "call": "AnalysisService(profile='fast').analyze(records, include_data=True)",
+    "series_lengths": [
+      300,
+      600,
+      1200,
+      2400
+    ],
+    "scenarios": [
+      "stationary",
+      "one_shift",
+      "multiple_shifts",
+      "trend"
+    ],
+    "seed_policy": "5200 + scenario_index*100 + series_length",
+    "scenario_generation": {
+      "stationary": "N(0,1) noise",
+      "one_shift": "N(0,1) noise; add 3 after n//2",
+      "multiple_shifts": "N(0,1) noise with quarter levels 0, +3, -2, +4",
+      "trend": "N(0,1) noise plus a linear trend from -3 to 3"
+    },
+    "warmups": 1,
+    "repetitions": 10,
+    "timer": "time.perf_counter",
+    "timed_scope": "records-to-DataFrame conversion, preprocessing, default fast MAD and PELT detection, and Python response construction",
+    "excluded_scope": "record generation, JSON text encoding, Flask, HTTP, network, database access and concurrent load",
+    "interpretation": "Machine-dependent empirical measurements, not an SLA"
+  },
+  "environment": {
+    "python": "3.12.3",
+    "dependencies": {
+      "numpy": "2.5.5",
+      "pandas": "3.1.1",
+      "scipy": "1.18.1",
+      "ruptures": "1.1.10"
+    },
+    "operating_system": "Darwin",
+    "os_release": "27.2.0",
+    "architecture": "arm64",
+    "platform": "macOS-27.2.1-arm64-arm-64bit",
+    "processor": "arm"
+  },
+  "artifacts": {
+    "anomaly_sensitivity_runs": {
+      "file": "anomaly_sensitivity_runs.csv",
+      "rows": 420
+    },
+    "anomaly_sensitivity_summary": {
+      "file": "anomaly_sensitivity_summary.csv",
+      "rows": 21
+    },
+    "fast_service_runtime_runs": {
+      "file": "fast_service_runtime_runs.csv",
+      "rows": 160
+    },
+    "fast_service_runtime_summary": {
+      "file": "fast_service_runtime_summary.csv",
+      "rows": 16
+    }
+  }
+}

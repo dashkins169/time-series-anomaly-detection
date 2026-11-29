@@ -1,0 +1,100 @@
+{
+  "change_point_tolerance": 5,
+  "configuration_id": "real_synthetic_selected_v1",
+  "data_processing": {
+    "duplicate_timestamps": "mean",
+    "missing_values": "linear interpolation",
+    "preprocessor": "TimeSeriesPreprocessor defaults",
+    "tcpd_position_policy": "preserve original observation positions"
+  },
+  "datasets": {
+    "nab": [
+      "ambient_temperature_system_failure",
+      "machine_temperature_system_failure",
+      "ec2_request_latency_system_failure"
+    ],
+    "tcpd": [
+      "bank",
+      "jfk_passengers",
+      "brent_spot",
+      "centralia",
+      "co2_canada",
+      "construction",
+      "gdp_argentina",
+      "gdp_croatia",
+      "nile",
+      "well_log"
+    ]
+  },
+  "dependencies": {
+    "Flask": "not-installed",
+    "ipykernel": "7.4.0",
+    "jupyter": "1.1.1",
+    "matplotlib": "3.11.2",
+    "numpy": "2.5.5",
+    "pandas": "3.1.1",
+    "pytest": "9.2.0",
+    "ruptures": "1.1.10",
+    "scipy": "1.18.1"
+  },
+  "metrics": {
+    "nab": [
+      "index_f1",
+      "event_f1",
+      "normalized_nab_score"
+    ],
+    "tcpd": [
+      "per_annotator_f1",
+      "aggregate_f1",
+      "official_f1",
+      "covering"
+    ]
+  },
+  "parameter_source": "synthetic_tuning_selected_parameters",
+  "parameter_source_files": [
+    "data/results/synthetic_anomaly_selected_parameters.csv",
+    "data/results/synthetic_change_point_selected_parameters.csv"
+  ],
+  "parameters": {
+    "binseg": {
+      "jump": 5,
+      "min_size": 2,
+      "model": "l2",
+      "penalty": 10.0
+    },
+    "iqr": {
+      "multiplier": 1.5
+    },
+    "mad": {
+      "threshold": 3.5
+    },
+    "pelt": {
+      "jump": 5,
+      "min_size": 2,
+      "model": "l2",
+      "penalty": 10.0
+    },
+    "pelt_rbf": {
+      "jump": 5,
+      "min_size": 2,
+      "model": "rbf",
+      "penalty": 5.0
+    },
+    "rolling_mad": {
+      "threshold": 5.0,
+      "window_size": 7
+    },
+    "window": {
+      "jump": 5,
+      "min_size": 2,
+      "model": "l2",
+      "penalty": 10.0,
+      "width": 20
+    }
+  },
+  "python": {
+    "implementation": "CPython",
+    "version": "3.12.3"
+  },
+  "seed_policy": "not_applicable: deterministic detectors on fixed real series"
+}
