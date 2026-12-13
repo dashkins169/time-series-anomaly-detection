@@ -1,4 +1,4 @@
-"""Application-facing facade for the analytical pipeline."""
+"""интерфейс аналитики для приложения"""
 
 from __future__ import annotations
 
@@ -20,11 +20,11 @@ Records = Sequence[Mapping[str, object]]
 
 
 class AnalysisService:
-    """Accept web-friendly records and return a serialized analysis result.
+    """принимает записи и возвращает результат анализа
 
-    The service is an adapter around :class:`AnalysisPipeline`: it knows how
-    to convert JSON-like records into a DataFrame and how to serialize the
-    result, but it does not know anything about Flask or HTTP statuses.
+    сервис использует :class:`AnalysisPipeline`, преобразует записи в DataFrame
+    и подготавливает результат для передачи приложению
+    при этом он не зависит от Flask и HTTP
     """
 
     def __init__(
@@ -86,7 +86,7 @@ class AnalysisService:
         records: Records | pd.DataFrame,
         include_data: bool = True,
     ) -> dict[str, object]:
-        """Analyze JSON-like records and return a JSON-compatible payload."""
+        """анализирует записи и возвращает результат в формате для JSON"""
 
         data = self._to_frame(records)
         try:

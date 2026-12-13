@@ -1,4 +1,4 @@
-"""Reproduce the stage 4V sensitivity and full-fast-service experiments."""
+"""воспроизведение экспериментов чувствительности и времени сервиса"""
 
 from __future__ import annotations
 
@@ -69,7 +69,7 @@ EXPECTED_RUNTIME_SUMMARY = len(RUNTIME_LENGTHS) * len(RUNTIME_SCENARIOS)
 
 @dataclass(frozen=True)
 class Stage4VResult:
-    """Machine-readable tables and metadata produced by the experiment."""
+    """таблицы и метаданные эксперимента"""
 
     anomaly_sensitivity_runs: pd.DataFrame
     anomaly_sensitivity_summary: pd.DataFrame
@@ -79,7 +79,7 @@ class Stage4VResult:
 
 
 def build_anomaly_detectors() -> dict[str, object]:
-    """Build the frozen detector configurations used in stage 4V."""
+    """создает зафиксированные конфигурации детекторов"""
 
     return {
         "mad": AnomalyDetector(threshold=3.5),
@@ -95,7 +95,7 @@ def generate_sensitivity_series(
     seed: int,
     scenario: str,
 ) -> tuple[pd.DataFrame, tuple[int, ...]]:
-    """Generate one deterministic sensitivity-analysis input series."""
+    """создает фиксированный ряд для анализа чувствительности"""
 
     if scenario not in SENSITIVITY_SCENARIOS:
         raise ValueError(f"Unsupported sensitivity scenario: {scenario}")
@@ -146,7 +146,7 @@ def run_sensitivity_analysis(
     seeds: Sequence[int] = SENSITIVITY_SEEDS,
     scenarios: Sequence[str] = SENSITIVITY_SCENARIOS,
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Run the deterministic anomaly sensitivity experiment."""
+    """запускает эксперимент чувствительности аномалий"""
 
     detectors = build_anomaly_detectors()
     rows: list[dict[str, object]] = []
@@ -187,7 +187,7 @@ def run_sensitivity_analysis(
 
 
 def summarize_sensitivity_runs(runs: pd.DataFrame) -> pd.DataFrame:
-    """Summarize sensitivity runs using separate pooled and macro metrics."""
+    """сводит результаты чувствительности по общим и средним метрикам"""
 
     rows: list[dict[str, object]] = []
     for (scenario, method), group in runs.groupby(
@@ -252,7 +252,7 @@ def generate_runtime_records(
     scenario: str,
     series_length: int,
 ) -> tuple[list[dict[str, object]], int]:
-    """Generate one deterministic full-service runtime input."""
+    """создает фиксированные данные для измерения времени сервиса"""
 
     if scenario not in RUNTIME_SCENARIOS:
         raise ValueError(f"Unsupported runtime scenario: {scenario}")
@@ -292,7 +292,7 @@ def run_fast_service_runtime(
     ),
     timer: Callable[[], float] = time.perf_counter,
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Measure the actual fast AnalysisService path with prepared records."""
+    """измеряет время работы профиля fast на подготовленных записях"""
 
     rows: list[dict[str, object]] = []
     for scenario in scenarios:
@@ -328,7 +328,7 @@ def run_fast_service_runtime(
 
 
 def summarize_runtime_runs(runs: pd.DataFrame) -> pd.DataFrame:
-    """Return median, p95 and maximum full-service runtime per condition."""
+    """возвращает медиану, 95-й процентиль и максимум времени"""
 
     rows: list[dict[str, object]] = []
     for (scenario, series_length), group in runs.groupby(
@@ -353,7 +353,7 @@ def summarize_runtime_runs(runs: pd.DataFrame) -> pd.DataFrame:
 
 
 def build_manifest(result_tables: dict[str, pd.DataFrame]) -> dict[str, object]:
-    """Build a self-contained description of the frozen experiment protocol."""
+    """создает описание протокола эксперимента"""
 
     return {
         "configuration_id": CONFIGURATION_ID,
@@ -462,7 +462,7 @@ def _package_version(package: str) -> str:
 
 
 def run_stage4v() -> Stage4VResult:
-    """Run both frozen stage 4V experiments in memory."""
+    """выполняет оба эксперимента в памяти"""
 
     sensitivity_runs, sensitivity_summary = run_sensitivity_analysis()
     runtime_runs, runtime_summary = run_fast_service_runtime()
@@ -485,7 +485,7 @@ def save_stage4v_result(
     result: Stage4VResult,
     output_directory: Path = DEFAULT_OUTPUT_DIRECTORY,
 ) -> dict[str, Path]:
-    """Save a new result set, refusing any existing target directory."""
+    """сохраняет результаты без перезаписи существующей папки"""
 
     output_directory = Path(output_directory)
     if output_directory.exists():

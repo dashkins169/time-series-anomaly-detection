@@ -1,4 +1,4 @@
-"""Tests for synthetic pipeline experiments."""
+"""проверки экспериментов на синтетических данных"""
 
 import pandas as pd
 import pytest

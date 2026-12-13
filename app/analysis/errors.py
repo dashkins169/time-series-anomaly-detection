@@ -1,4 +1,4 @@
-"""Domain errors exposed by the analytical service."""
+"""ошибки аналитического сервиса"""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ from .serialization import _json_safe
 
 
 class AnalysisErrorCode(str, Enum):
-    """Stable machine-readable codes for analytical input errors."""
+    """коды ошибок входных данных"""
 
     INVALID_RECORDS = "INVALID_RECORDS"
     EMPTY_TIME_SERIES = "EMPTY_TIME_SERIES"
@@ -22,11 +22,9 @@ class AnalysisErrorCode(str, Enum):
 
 
 class AnalysisInputError(ValueError):
-    """Raised when an input cannot be passed to the analysis pipeline.
+    """ошибка входных данных аналитического сервиса
 
-    The exception deliberately contains no HTTP-specific information. The
-    web layer can map ``code`` to an HTTP status while other callers can use
-    the same analytical contract without depending on Flask.
+    не содержит HTTP-статус: веб-слой определяет его по коду ошибки
     """
 
     def __init__(
@@ -46,7 +44,7 @@ class AnalysisInputError(ValueError):
         self.details = dict(details) if details is not None else {}
 
     def to_dict(self) -> dict[str, object]:
-        """Return the stable error envelope for an API adapter."""
+        """возвращает описание ошибки для приложения"""
 
         error: dict[str, object] = {
             "code": self.code,

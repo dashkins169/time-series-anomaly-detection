@@ -1,4 +1,4 @@
-"""Tests for the reproducible stage 4V experiment script."""
+"""проверки воспроизводимого скрипта эксперимента 4В"""
 
 from __future__ import annotations
 

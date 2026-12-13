@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Мониторинг временных рядов</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" defer></script>
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+  <header class="top"><div class="brand"><span>Мониторинг данных</span></div></header>
+  <main>
+    <section class="intro"><div><h1>Анализ временных рядов</h1><p>Загрузите временной ряд, чтобы найти необычные значения и моменты изменения его поведения.</p></div></section>
+    <section class="upload-card"><div class="section-heading"><div><h2>Загрузите данные</h2></div></div><form id="upload-form" action="/upload" method="post" enctype="multipart/form-data"><label class="file-zone" for="file"><strong id="file-label">Выберите CSV-файл</strong><span>Столбцы timestamp и value · кодировка UTF-8</span></label><input id="file" type="file" name="file" accept=".csv,text/csv" required><div class="form-footer"><span>Один временной ряд за один анализ</span><button id="submit" type="submit">Запустить анализ</button></div></form><div id="error" class="message error" role="alert" hidden></div></section>
+    <section id="results" class="results" hidden aria-live="polite"><div class="section-heading result-heading"><div><h2>Результаты анализа</h2><p id="result-subtitle"></p></div></div><div class="stats"><article><span>НАБЛЮДЕНИЯ</span><strong id="count-points">—</strong><small>в подготовленном ряду</small></article><article><span>АНОМАЛИИ</span><strong id="count-anomalies">—</strong><small>необычных значений</small></article><article><span>ИЗМЕНЕНИЯ</span><strong id="count-changes">—</strong><small>границ сегментов</small></article></div><p id="methods" class="method-note" aria-label="Методы анализа"></p><div id="warnings" class="message warning" hidden></div><article class="panel"><div class="panel-heading"><div><h3>Временной ряд</h3><p>Масштабируйте график и наведите курсор на точку</p></div></div><div class="legend"><span><i class="dot line"></i> Значения</span><span><i class="dot anomaly"></i> Аномалия</span><span><i class="dot change"></i> Изменение</span><span id="imputed-legend" hidden><i class="dot imputed"></i> Заполненный пропуск</span></div><div id="chart" aria-label="График временного ряда"></div><p id="chart-error" class="message error" hidden>Не удалось загрузить график. Проверьте подключение к интернету и обновите страницу.</p></article><article class="panel"><div class="panel-heading"><div><h3>Найденные события</h3><p>Результаты зависят от выбранных методов и данных</p></div></div><div class="table-wrap"><table><thead><tr><th>ТИП</th><th>ВРЕМЯ</th><th>ЗНАЧЕНИЕ</th><th>ОЦЕНКА</th></tr></thead><tbody id="event-rows"></tbody></table></div><p id="empty-events" class="empty" hidden>События не обнаружены</p></article></section>
+    <section class="panel" id="history-section"><div class="section-heading"><div><h2>Предыдущие анализы</h2></div><button type="button" id="history-refresh">Обновить</button></div><p id="history-status" aria-live="polite">Загружаем историю…</p><div class="table-wrap"><table><thead><tr><th>ФАЙЛ</th><th>ДАТА И ВРЕМЯ</th><th></th></tr></thead><tbody id="history-rows"></tbody></table></div></section>
+
+  </main>
+</body>
+</html>

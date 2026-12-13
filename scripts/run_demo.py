@@ -1,4 +1,4 @@
-"""Run a deterministic demonstration of the analytical service."""
+"""демонстрация аналитического сервиса на фиксированных данных"""
 
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ DemoProfile = Literal["fast", "quality"]
 
 
 def build_demo_records() -> list[dict[str, object]]:
-    """Create a complete deterministic series with an outlier and level shift."""
+    """создает ряд с выбросом и сдвигом уровня"""
 
     start = datetime(2024, 1, 1)
     values: list[float] = [
@@ -58,7 +58,7 @@ def build_demo_records() -> list[dict[str, object]]:
 
 
 def build_missing_value_demo_records() -> list[dict[str, object]]:
-    """Create the demo series variant used to show strict quality validation."""
+    """создает пример с пропуском для проверки строгого профиля"""
 
     records = build_demo_records()
     records[7] = {**records[7], "value": None}
@@ -66,7 +66,7 @@ def build_missing_value_demo_records() -> list[dict[str, object]]:
 
 
 def print_json(title: str, payload: dict[str, object]) -> None:
-    """Print a titled JSON block for a terminal-friendly demonstration."""
+    """выводит JSON с заголовком в терминал"""
 
     print(f"\n=== {title} ===")
     print(json.dumps(payload, ensure_ascii=False, indent=2))
@@ -76,7 +76,7 @@ def run_profile_demo(
     records: list[dict[str, object]],
     profile: DemoProfile,
 ) -> dict[str, object]:
-    """Run the same records through one explicitly named profile."""
+    """анализирует одни и те же данные выбранным профилем"""
 
     service = AnalysisService(profile=profile)
     result = service.analyze(records, include_data=False)
@@ -92,7 +92,7 @@ def run_profile_demo(
 
 
 def main() -> int:
-    """Compare profiles on one input and show the structured-error example."""
+    """сравнивает профили и показывает обработку ошибок"""
 
     records = build_demo_records()
     fast_result = run_profile_demo(records, "fast")

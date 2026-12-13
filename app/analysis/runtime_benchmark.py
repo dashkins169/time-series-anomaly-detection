@@ -1,4 +1,4 @@
-"""Runtime benchmark for change-point detectors."""
+"""измерение времени поиска структурных изменений"""
 
 from __future__ import annotations
 
@@ -36,7 +36,7 @@ SUPPORTED_RUNTIME_METHODS = ("pelt", "pelt_rbf", "binseg", "window")
 
 @dataclass(frozen=True)
 class RuntimeBenchmarkConfig:
-    """Configuration for measuring detector runtime as series length grows."""
+    """настройки измерения времени при увеличении длины ряда"""
 
     series_lengths: tuple[int, ...] = (100, 300, 600, 1200, 2400)
     seeds: tuple[int, ...] = (1, 2, 3)
@@ -48,7 +48,7 @@ class RuntimeBenchmarkConfig:
     min_size: int = 2
 
     def __post_init__(self) -> None:
-        """Validate runtime benchmark parameters."""
+        """проверяет параметры измерения времени"""
 
         if not isinstance(self.min_size, Integral) or isinstance(self.min_size, bool):
             raise ValueError("min_size must be an integer")
@@ -100,7 +100,7 @@ class RuntimeBenchmarkConfig:
 
 @dataclass(frozen=True)
 class RuntimeBenchmarkResult:
-    """Raw runtime measurements and their aggregate summary."""
+    """измерения времени и их сводка"""
 
     runs: pd.DataFrame
     summary: pd.DataFrame
@@ -108,7 +108,7 @@ class RuntimeBenchmarkResult:
 
 @dataclass(frozen=True)
 class RuntimeScalingResult:
-    """Runtime measurements, summaries and empirical scaling estimates."""
+    """измерения времени и оценка зависимости от длины ряда"""
 
     runs: pd.DataFrame
     summary: pd.DataFrame
@@ -117,7 +117,7 @@ class RuntimeScalingResult:
 
 @dataclass(frozen=True)
 class RealRuntimeBenchmarkResult:
-    """Raw and aggregated runtime measurements on external series."""
+    """измерения и сводка времени на внешних рядах"""
 
     runs: pd.DataFrame
     summary: pd.DataFrame
@@ -126,10 +126,9 @@ class RealRuntimeBenchmarkResult:
 def run_runtime_benchmark(
     config: RuntimeBenchmarkConfig | None = None,
 ) -> RuntimeBenchmarkResult:
-    """Measure detector-only runtime on equal preprocessed synthetic inputs.
+    """измеряет время детекторов на одинаковых подготовленных синтетических данных
 
-    Data generation and preprocessing happen before the timer starts. Each
-    method receives the same prepared data for a given length and seed.
+    генерация и подготовка выполняются до начала измерений
     """
 
     selected_config = config or RuntimeBenchmarkConfig()
@@ -166,7 +165,7 @@ def run_runtime_benchmark(
 def run_runtime_scaling_benchmark(
     config: RuntimeBenchmarkConfig | None = None,
 ) -> RuntimeScalingResult:
-    """Run the synthetic runtime benchmark and estimate scaling by method."""
+    """измеряет время и оценивает его рост для каждого метода"""
 
     benchmark = run_runtime_benchmark(config)
     scaling = estimate_runtime_scaling(benchmark.summary)
@@ -178,11 +177,9 @@ def run_runtime_scaling_benchmark(
 
 
 def estimate_runtime_scaling(summary: pd.DataFrame) -> pd.DataFrame:
-    """Estimate empirical log-log runtime growth for every detector method.
+    """оценивает наблюдаемый рост времени по модели log(median_runtime) = a + b * log(n)
 
-    For each method, the model is ``log(median_runtime) = a + b * log(n)``.
-    The returned slope ``b`` describes the observed growth on the supplied
-    lengths; it is not a formal proof of asymptotic complexity.
+    коэффициент b описывает измерения на выбранных длинах и не доказывает асимптотическую сложность
     """
 
     required_columns = {
@@ -226,7 +223,7 @@ def save_runtime_scaling_benchmark(
     result: RuntimeScalingResult,
     output_directory: Path,
 ) -> dict[str, Path]:
-    """Save raw runtime, runtime summary and scaling tables as CSV files."""
+    """сохраняет измерения и сводки времени в CSV"""
 
     output_directory = Path(output_directory)
     output_directory.mkdir(parents=True, exist_ok=True)
@@ -249,12 +246,9 @@ def run_real_runtime_benchmark(
     *,
     repetitions: int = 15,
 ) -> RealRuntimeBenchmarkResult:
-    """Measure detector-only runtime repeatedly on selected real series.
+    """повторно измеряет время детекторов на подготовленных реальных рядах
 
-    The same prepared series is used for every repetition. Loading, label
-    conversion and preprocessing are outside the timer. One warm-up call is
-    made for each detector before recording measurements, reducing the impact
-    of one-time initialization on the reported runtime.
+    загрузка, преобразование разметки и подготовка не входят в измерение; перед ним выполняется прогрев
     """
 
     _validate_repetitions(repetitions)
@@ -326,7 +320,7 @@ def save_real_runtime_benchmark(
     result: RealRuntimeBenchmarkResult,
     output_directory: Path,
 ) -> dict[str, Path]:
-    """Save raw and aggregated real-data runtime tables as CSV files."""
+    """сохраняет измерения и сводку времени на реальных данных в CSV"""
 
     output_directory = Path(output_directory)
     output_directory.mkdir(parents=True, exist_ok=True)
@@ -458,7 +452,7 @@ def _summarize_runtime_groups(
 
 
 def _runtime_confidence_interval(row: pd.Series) -> tuple[float, float]:
-    """Return a two-sided 95% Student t confidence interval for one group."""
+    """возвращает двусторонний 95-процентный интервал Стьюдента"""
 
     measurements = int(row["measurements"])
     if measurements < 2:

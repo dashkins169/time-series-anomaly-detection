@@ -1,4 +1,4 @@
-"""Tests for JSON serialization of analytical results."""
+"""проверки преобразования результатов анализа в JSON"""
 
 import json
 from dataclasses import replace

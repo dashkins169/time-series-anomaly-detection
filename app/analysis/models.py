@@ -1,4 +1,4 @@
-"""Data contracts shared by the analytical components."""
+"""форматы данных аналитической части"""
 
 from dataclasses import dataclass, field
 from typing import Any, Mapping
@@ -8,7 +8,7 @@ import pandas as pd
 
 @dataclass(frozen=True)
 class DuplicateTimestampSummary:
-    """Summary of the raw values sharing one timestamp."""
+    """сводка исходных значений с одинаковой датой"""
 
     timestamp: pd.Timestamp
     count: int
@@ -20,7 +20,7 @@ class DuplicateTimestampSummary:
 
 @dataclass(frozen=True)
 class PreprocessingResult:
-    """Result of preparing an input time series for analysis."""
+    """результат подготовки временного ряда"""
 
     data: pd.DataFrame
     missing_timestamps: tuple[pd.Timestamp, ...] = ()
@@ -37,7 +37,7 @@ class PreprocessingResult:
 
 @dataclass(frozen=True)
 class AnomalyResult:
-    """Point anomalies detected in a time series."""
+    """точечные аномалии временного ряда"""
 
     indices: tuple[int, ...]
     timestamps: tuple[pd.Timestamp, ...]
@@ -50,7 +50,7 @@ class AnomalyResult:
 
 @dataclass(frozen=True)
 class ChangePointResult:
-    """Structural change points detected in a time series."""
+    """найденные границы структурных изменений"""
 
     indices: tuple[int, ...]
     timestamps: tuple[pd.Timestamp, ...]
@@ -60,7 +60,7 @@ class ChangePointResult:
 
 @dataclass(frozen=True)
 class AnalysisResult:
-    """Combined output of preprocessing and both detectors."""
+    """общий результат подготовки и работы детекторов"""
 
     data: pd.DataFrame
     anomalies: AnomalyResult

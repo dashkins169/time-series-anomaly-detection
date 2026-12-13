@@ -1,4 +1,4 @@
-"""Generate deterministic CSV series for the future web demonstration."""
+"""создание демонстрационных CSV с фиксированными данными"""
 
 from __future__ import annotations
 
@@ -41,7 +41,7 @@ DemoProfile = Literal["fast", "quality"]
 
 @dataclass(frozen=True)
 class DemoScenario:
-    """A named, documented configuration for one demonstration series."""
+    """настройки одного демонстрационного сценария"""
 
     name: str
     description: str
@@ -55,7 +55,7 @@ class DemoScenario:
 
 @dataclass(frozen=True)
 class GeneratedDemoSeries:
-    """One exported frame together with its scenario and ground truth."""
+    """демонстрационный ряд, сценарий и известная разметка"""
 
     scenario: DemoScenario
     data: pd.DataFrame
@@ -118,7 +118,7 @@ DEMO_SCENARIOS: tuple[DemoScenario, ...] = (
 
 
 def generate_demo_series() -> dict[str, GeneratedDemoSeries]:
-    """Generate all frozen scenarios using the existing project generator."""
+    """создает все зафиксированные демонстрационные сценарии"""
 
     generated: dict[str, GeneratedDemoSeries] = {}
     for scenario in DEMO_SCENARIOS:
@@ -140,7 +140,7 @@ def generate_demo_series() -> dict[str, GeneratedDemoSeries]:
 def build_manifest(
     generated: dict[str, GeneratedDemoSeries],
 ) -> dict[str, object]:
-    """Build deterministic generation metadata and separate ground truth."""
+    """создает метаданные генерации и отдельную разметку"""
 
     scenarios: list[dict[str, object]] = []
     for name, item in generated.items():
@@ -196,7 +196,7 @@ def build_manifest(
 def build_analysis_results(
     generated: dict[str, GeneratedDemoSeries],
 ) -> dict[str, object]:
-    """Run every saved frame through both unchanged service profiles."""
+    """анализирует каждый сохраненный ряд обоими профилями"""
 
     scenarios: dict[str, object] = {}
     for name, item in generated.items():
@@ -228,7 +228,7 @@ def save_demo_bundle(
     analysis_results: dict[str, object],
     output_directory: Path,
 ) -> dict[str, Path]:
-    """Save a complete bundle and refuse to replace an existing directory."""
+    """сохраняет комплект данных без перезаписи существующей папки"""
 
     if output_directory.exists():
         raise FileExistsError(

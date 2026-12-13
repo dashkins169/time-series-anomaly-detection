@@ -1,4 +1,4 @@
-"""Tests for bootstrap confidence intervals."""
+"""проверки доверительных интервалов bootstrap"""
 
 import pytest
 

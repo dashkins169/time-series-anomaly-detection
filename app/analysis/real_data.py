@@ -1,8 +1,6 @@
-"""Download and validate the small real-data benchmark profile.
+"""загрузка и проверка внешних данных для экспериментов
 
-The module deliberately keeps data acquisition separate from detectors.  The
-downloaded files are external inputs; the analysis code should only consume
-validated files from ``data/external``.
+загрузка отделена от детекторов; аналитика использует проверенные файлы из data/external
 """
 
 from __future__ import annotations
@@ -45,7 +43,7 @@ TCPD_SERIES = (
 
 @dataclass(frozen=True)
 class DownloadSpec:
-    """Describe one externally downloaded file."""
+    """описание одного загружаемого файла"""
 
     source: str
     relative_path: str
@@ -53,10 +51,9 @@ class DownloadSpec:
 
 
 def build_download_plan(destination: Path = DEFAULT_DESTINATION) -> tuple[DownloadSpec, ...]:
-    """Return the selected minimal-profile files.
+    """составляет список файлов для загрузки
 
-    ``destination`` is used to construct local paths only; URLs remain fixed
-    official raw-file URLs so that the experiment is reproducible.
+    destination определяет локальные пути, а официальные адреса источников остаются фиксированными
     """
 
     del destination  # The relative paths are intentionally independent of it.
@@ -100,12 +97,10 @@ def download_datasets(
     overwrite: bool = False,
     timeout: int = 60,
 ) -> tuple[Path, ...]:
-    """Download and validate the selected files.
+    """загружает и проверяет выбранные файлы
 
-    Files are first written to a temporary file in the target directory and
-    moved into place only after the download finishes.  This prevents a
-    network interruption from leaving a partial dataset that looks complete.
-    Existing files are reused unless ``overwrite=True`` is requested.
+    сначала данные записываются во временный файл и перемещаются после завершения загрузки
+    существующие файлы используются повторно, если не указан overwrite=True
     """
 
     if isinstance(timeout, bool) or not isinstance(timeout, int) or timeout <= 0:
@@ -145,7 +140,7 @@ def download_datasets(
 
 
 def validate_download(path: Path, spec: DownloadSpec) -> None:
-    """Validate one downloaded file against its expected source format."""
+    """проверяет загруженный файл по ожидаемому формату"""
 
     if not path.is_file() or path.stat().st_size == 0:
         raise ValueError(f"Downloaded file is empty or missing: {path}")
@@ -243,7 +238,7 @@ def _parse_args(argv: list[str]) -> argparse.Namespace:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Run the command-line downloader."""
+    """запускает загрузку из командной строки"""
 
     arguments = _parse_args(sys.argv[1:] if argv is None else argv)
     paths = download_datasets(

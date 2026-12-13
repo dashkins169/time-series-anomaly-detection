@@ -1,4 +1,4 @@
-"""Public API of the analytical layer."""
+"""доступные компоненты аналитической части"""
 
 from .errors import AnalysisErrorCode, AnalysisInputError
 from .service import AnalysisService

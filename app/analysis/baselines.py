@@ -1,4 +1,4 @@
-"""Baseline detectors used for algorithm comparison experiments."""
+"""базовые методы для сравнения алгоритмов"""
 
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ _MAD_NORMALIZATION = 0.6744897501960817
 
 
 class IQRAnomalyDetector:
-    """Detect global outliers using Tukey's interquartile rule."""
+    """находит глобальные выбросы по межквартильному размаху"""
 
     def __init__(
         self,
@@ -30,7 +30,7 @@ class IQRAnomalyDetector:
         self.value_column = value_column
 
     def detect(self, data: pd.DataFrame) -> AnomalyResult:
-        """Return observations outside the Tukey IQR fences."""
+        """возвращает наблюдения за границами iqr"""
 
         values, timestamps = _validated_values_and_timestamps(
             data, self.timestamp_column, self.value_column
@@ -66,7 +66,7 @@ class IQRAnomalyDetector:
 
 
 class RollingMADAnomalyDetector:
-    """Detect local outliers using a centered rolling median and MAD."""
+    """находит локальные выбросы по скользящей медиане и mad"""
 
     def __init__(
         self,
@@ -86,7 +86,7 @@ class RollingMADAnomalyDetector:
         self.value_column = value_column
 
     def detect(self, data: pd.DataFrame) -> AnomalyResult:
-        """Return observations whose local robust score exceeds the threshold."""
+        """возвращает наблюдения с локальной оценкой выше порога"""
 
         values, timestamps = _validated_values_and_timestamps(
             data, self.timestamp_column, self.value_column
@@ -136,7 +136,7 @@ class RollingMADAnomalyDetector:
 
 
 class BinarySegmentationChangePointDetector:
-    """Detect structural changes with ruptures Binary Segmentation."""
+    """находит структурные изменения методом binary segmentation"""
 
     def __init__(
         self,
@@ -154,7 +154,7 @@ class BinarySegmentationChangePointDetector:
         self.value_column = value_column
 
     def detect(self, data: pd.DataFrame) -> ChangePointResult:
-        """Return structural changes found by greedy binary segmentation."""
+        """возвращает границы, найденные методом binary segmentation"""
 
         values, timestamps = _validated_values_and_timestamps(
             data, self.timestamp_column, self.value_column
@@ -187,7 +187,7 @@ class BinarySegmentationChangePointDetector:
 
 
 class WindowChangePointDetector:
-    """Detect structural changes with ruptures' local Window method."""
+    """находит структурные изменения оконным методом"""
 
     def __init__(
         self,
@@ -209,7 +209,7 @@ class WindowChangePointDetector:
         self.value_column = value_column
 
     def detect(self, data: pd.DataFrame) -> ChangePointResult:
-        """Return structural changes from local left/right discrepancies."""
+        """возвращает границы по различиям соседних окон"""
 
         values, timestamps = _validated_values_and_timestamps(
             data, self.timestamp_column, self.value_column
@@ -245,11 +245,9 @@ class WindowChangePointDetector:
 
 
 class RBFChangePointDetector:
-    """Detect distributional changes with PELT and an RBF cost model.
+    """находит изменения распределения методом PELT с функцией стоимости RBF
 
-    Unlike the ``l2`` model used by :class:`ChangePointDetector`, the RBF
-    kernel cost is sensitive to changes in the distribution inside a segment,
-    including changes in its variance.
+    в отличие от модели l2, RBF чувствительна и к изменениям дисперсии внутри сегмента
     """
 
     def __init__(
@@ -268,7 +266,7 @@ class RBFChangePointDetector:
         self.value_column = value_column
 
     def detect(self, data: pd.DataFrame) -> ChangePointResult:
-        """Return distributional changes found by PELT with ``model='rbf'``."""
+        """возвращает изменения распределения, найденные методом pelt с моделью rbf"""
 
         values, timestamps = _validated_values_and_timestamps(
             data, self.timestamp_column, self.value_column

@@ -1,4 +1,4 @@
-"""Facade coordinating the analytical components."""
+"""запуск компонентов анализа"""
 
 from __future__ import annotations
 
@@ -20,11 +20,9 @@ QUALITY_MAX_OBSERVATIONS = 1200
 
 
 class AnalysisPipeline:
-    """Run preprocessing and detectors selected by an analysis profile.
+    """запускает подготовку данных и детекторы выбранного профиля
 
-    ``fast`` is the default profile and preserves the original MVP behavior:
-    global MAD plus PELT with the detector's data-dependent penalty.  The
-    ``quality`` profile uses IQR plus PELT with an RBF cost model.
+    fast использует глобальный MAD и PELT; quality использует IQR и PELT с моделью RBF
     """
 
     def __init__(
@@ -62,7 +60,7 @@ class AnalysisPipeline:
         )
 
     def run(self, data: pd.DataFrame) -> AnalysisResult:
-        """Run the complete analysis pipeline for *data*."""
+        """запускает полный анализ данных"""
 
         preprocessing = self.preprocessor.preprocess(data)
         remaining_missing = preprocessing.data[

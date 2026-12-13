@@ -1,15 +1,13 @@
-"""Optional differential tests against the official Numenta NAB Sweeper.
+"""необязательные проверки сравнения с официальным NAB Sweeper
 
-The project does not depend on NAB at runtime. To run these checks locally,
-set ``NAB_REFERENCE_PATH`` to a checkout of the official NAB repository:
+для этих дополнительных проверок нужен локальный репозиторий NAB
+укажите его путь в ``NAB_REFERENCE_PATH``:
 
     NAB_REFERENCE_PATH=/path/to/NAB pytest -q tests/test_nab_reference.py
 
-The fixture deliberately uses anomaly scores in the range [0, 1], because
-that is the input contract documented by the official Sweeper. The project's
-detectors may produce scores above 1, so these checks validate the scoring
-formula rather than claim that every project detector is a drop-in NAB
-detector.
+тестовые оценки находятся в диапазоне [0, 1] согласно требованиям Sweeper
+детекторы проекта могут возвращать оценки выше 1, поэтому здесь проверяется
+формула оценки, а не полная совместимость каждого детектора с NAB
 """
 
 from __future__ import annotations

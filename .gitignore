@@ -1,9 +1,9 @@
-# Python environments
+# окружения python
 .venv/
 .venv_backup/
 venv/
 
-# Python caches and generated files
+# кеш и созданные файлы python
 __pycache__/
 *.py[cod]
 .pytest_cache/
@@ -12,25 +12,29 @@ __pycache__/
 .coverage
 htmlcov/
 
-# Jupyter
+# jupyter
 .ipynb_checkpoints/
 
-# Local environment and secrets
+# локальные настройки и секреты
 .env
 .env.*
 !.env.example
 
-# Editors and operating systems
+# файлы редакторов и операционных систем
 .DS_Store
 .vscode/
 .idea/
 *.swp
 *~
 
-# Logs and temporary files
+# журналы и временные файлы
 *.log
 *.tmp
 
-# Local source datasets (derived demo/results remain versioned)
+# локальные исходные данные, примеры и результаты хранятся в git
 data/external/
 data/raw/
+
+analysis.db
+data/incoming/
+data/processed/

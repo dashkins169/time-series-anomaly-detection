@@ -1,4 +1,4 @@
-"""Adapters from external NAB and TCPD files to project data contracts."""
+"""преобразование файлов NAB и TCPD в форматы проекта"""
 
 from __future__ import annotations
 
@@ -12,13 +12,9 @@ import pandas as pd
 
 @dataclass(frozen=True)
 class NABAnomalyDataset:
-    """A NAB series with labels in the adapter's raw row-index space.
+    """ряд NAB с разметкой в индексах исходных строк
 
-    ``anomaly_indices`` refers to the row positions of ``data`` returned by
-    :func:`load_nab_dataset`, before project preprocessing.  If preprocessing
-    changes the number or order of observations, callers must preserve
-    ``anomaly_windows`` and map those timestamp intervals onto the prepared
-    DataFrame again.
+    anomaly_indices относятся к таблице до подготовки; при изменении числа или порядка строк нужно заново сопоставить anomaly_windows с подготовленным рядом
     """
 
     name: str
@@ -29,7 +25,7 @@ class NABAnomalyDataset:
 
 @dataclass(frozen=True)
 class TCPDChangePointDataset:
-    """A univariate TCPD series with all annotator change-point labels."""
+    """ряд TCPD с разметкой точек изменений от всех экспертов"""
 
     name: str
     data: pd.DataFrame
@@ -43,13 +39,9 @@ def load_nab_dataset(
     *,
     series_key: str | None = None,
 ) -> NABAnomalyDataset:
-    """Load one NAB CSV and map inclusive anomaly windows to raw row indices.
+    """загружает CSV NAB и переводит окна аномалий в индексы строк
 
-    NAB labels are timestamp intervals.  A row is anomalous when its timestamp
-    satisfies ``start <= timestamp <= end`` for at least one interval.
-    The returned indices refer to the sorted, duplicate-preserving DataFrame
-    stored in ``dataset.data``.  They are not valid for a later preprocessed
-    DataFrame if preprocessing merges, removes, or inserts rows.
+    границы окон включены; индексы относятся к отсортированной таблице с сохраненными дубликатами и могут измениться после подготовки
     """
 
     data_path = Path(data_path)
@@ -97,15 +89,10 @@ def load_tcpd_dataset(
     data_path: Path,
     annotations_path: Path,
 ) -> TCPDChangePointDataset:
-    """Load one univariate TCPD JSON and preserve five annotations.
+    """загружает ряд TCPD и сохраняет пять вариантов экспертной разметки
 
-    TCPD uses zero-based observation indices.  The adapter keeps those indices
-    unchanged in ``time_indices``.  Valid endpoint labels ``0`` and
-    ``n_obs - 1`` are removed from annotator tuples because TCPDBench treats
-    them as technical boundaries rather than structural changes.  A synthetic
-    daily timestamp is added only to satisfy the project's common
-    ``timestamp``/``value`` DataFrame contract; it does not claim calendar
-    semantics for TCPD.
+    индексы начинаются с нуля; технические границы 0 и n_obs - 1 исключаются из точек изменений
+    искусственные даты нужны для общего формата таблицы и не означают реальные календарные даты
     """
 
     data_path = Path(data_path)
@@ -224,7 +211,7 @@ def _parse_nab_windows(
 
 
 def _parse_nab_timestamps(values: pd.Series) -> pd.Series:
-    """Parse NAB timestamps without pandas-version-dependent coercion."""
+    """разбирает даты NAB без неявного преобразования, зависящего от версии pandas"""
 
     parsed: list[pd.Timestamp] = []
     for value in values:

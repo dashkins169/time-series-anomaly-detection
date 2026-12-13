@@ -1,4 +1,4 @@
-"""Benchmark utilities for comparing analytical algorithms."""
+"""сравнение алгоритмов на тестовых данных"""
 
 from __future__ import annotations
 
@@ -39,7 +39,7 @@ DEFAULT_SCENARIOS: tuple[str, ...] = (
     "variance_change",
 )
 
-# Backward-compatible internal aliases used by the default comparison path.
+# внутренние имена для совместимости с прежним сравнением
 _DEFAULT_TUNING_SEEDS = DEFAULT_TUNING_SEEDS
 _DEFAULT_SCENARIOS = DEFAULT_SCENARIOS
 
@@ -54,7 +54,7 @@ def run_anomaly_comparison(
     confidence_level: float = 0.95,
     bootstrap_random_state: int | None = 42,
 ) -> SyntheticBenchmarkResult:
-    """Compare anomaly detectors with optional tuning/evaluation split."""
+    """сравнивает детекторы аномалий с возможным разделением на подбор и оценку"""
 
     selected_config = (
         config
@@ -242,7 +242,7 @@ def run_change_point_comparison(
     confidence_level: float = 0.95,
     bootstrap_random_state: int | None = 42,
 ) -> SyntheticBenchmarkResult:
-    """Compare change-point detectors with optional tuning/evaluation split."""
+    """сравнивает детекторы изменений с возможным разделением на подбор и оценку"""
 
     selected_config = (
         config
@@ -430,7 +430,7 @@ def _build_series_config(
     missing_rate: float,
     drop_rate: float,
 ) -> SyntheticSeriesConfig:
-    """Create a scenario-specific generator configuration."""
+    """создает настройки генератора для выбранного сценария"""
 
     segment_count = len(config.segment_lengths)
     segment_means = tuple(config.segment_means)
@@ -582,19 +582,13 @@ def _select_parameters(
     tuning_summary: pd.DataFrame,
     methods: tuple[str, ...],
 ) -> pd.DataFrame:
-    """Select parameters using tuning metrics only.
+    """выбирает параметры только по метрикам подбора
 
-    Metrics are first averaged across all tuning conditions for each method and
-    parameter configuration. This prevents one unusually favorable scenario
-    from determining the parameter used on every evaluation scenario.
+    сначала метрики усредняются по условиям для каждой конфигурации
+    это снижает влияние одного удачного сценария
 
-    ``tuning_f1_std`` is the mean of the per-condition seed-level standard
-    deviations already calculated in ``tuning_summary``. It describes typical
-    variation between tuning seeds across conditions; it is reported for
-    interpretation and is not used for parameter selection.
-
-    Runtime is intentionally not a tie-breaker because a short timing
-    measurement is sensitive to system load. It remains a reported metric.
+    tuning_f1_std показывает средний разброс между seed по условиям и не участвует в выборе
+    время работы также не используется при равенстве результатов, поскольку зависит от нагрузки
     """
 
     candidates = tuning_summary[tuning_summary["method"].isin(methods)].copy()
@@ -771,7 +765,7 @@ def _bootstrap_group_intervals(
     confidence_level: float,
     bootstrap_random_state: int | None,
 ) -> pd.DataFrame:
-    """Calculate quality intervals separately for every benchmark group."""
+    """рассчитывает доверительные интервалы отдельно для каждой группы"""
 
     rows: list[dict[str, object]] = []
     for group_key, group in runs.groupby(
@@ -804,7 +798,7 @@ def _overall_comparison_summary(
     confidence_level: float,
     bootstrap_random_state: int | None,
 ) -> pd.DataFrame:
-    """Summarize quality after averaging conditions within each seed."""
+    """сводит качество после усреднения условий внутри каждого seed"""
 
     group_columns = [
         "method",
@@ -851,7 +845,7 @@ def _validate_bootstrap_options(
     confidence_level: float,
     bootstrap_random_state: int | None,
 ) -> None:
-    """Validate options shared by both comparison tracks."""
+    """проверяет общие настройки bootstrap"""
 
     bootstrap_mean_confidence_interval(
         [0.0, 1.0],
@@ -862,7 +856,7 @@ def _validate_bootstrap_options(
 
 
 def _confidence_interval_label(confidence_level: float) -> str:
-    """Return a stable column label such as ``ci95`` or ``ci90``."""
+    """возвращает название столбца интервала, например ci95"""
 
     percentage = confidence_level * 100
     formatted = f"{percentage:g}".replace(".", "_")

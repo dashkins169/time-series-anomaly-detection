@@ -1,4 +1,4 @@
-"""Static visualizations for the external benchmark results."""
+"""графики результатов на внешних данных"""
 
 from __future__ import annotations
 
@@ -34,7 +34,7 @@ def plot_nab_series(
     title: str,
     output_path: Path,
 ) -> Path:
-    """Plot a NAB series with true windows and predicted anomaly points."""
+    """строит график NAB с окнами разметки и найденными аномалиями"""
 
     _validate_data(data)
     timestamps = pd.to_datetime(data["timestamp"], errors="coerce")
@@ -78,7 +78,7 @@ def plot_tcpd_series(
     title: str,
     output_path: Path,
 ) -> Path:
-    """Plot a TCPD series with all annotator points and predictions."""
+    """строит график TCPD с разметкой и найденными границами"""
 
     _validate_data(data)
     values = pd.to_numeric(data["value"], errors="coerce")
@@ -124,7 +124,7 @@ def plot_runtime_scaling(
     title: str,
     output_path: Path,
 ) -> Path:
-    """Plot median detector runtime against series length on log-log axes."""
+    """строит график медианного времени работы в логарифмическом масштабе"""
 
     required_columns = {"series_length", "method", "runtime_seconds_median"}
     if not required_columns.issubset(summary.columns):
@@ -163,11 +163,9 @@ def generate_real_figures(
     tcpd_series: Sequence[str] = ("bank", "brent_spot", "well_log"),
     tcpd_methods_by_series: Mapping[str, str] | None = None,
 ) -> tuple[Path, ...]:
-    """Generate a compact, reproducible set of NAB and TCPD figures.
+    """создает воспроизводимый набор графиков NAB и TCPD
 
-    The default set shows all three NAB series with IQR and three illustrative
-    TCPD series.  Detector choices can be changed without modifying plotting
-    code.
+    по умолчанию используются три ряда NAB с IQR и три примера TCPD; выбор детекторов можно менять
     """
 
     selected_config = config or RealBenchmarkConfig()

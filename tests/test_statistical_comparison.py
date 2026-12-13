@@ -1,4 +1,4 @@
-"""Tests for paired benchmark comparisons and rank stability."""
+"""проверки парного сравнения и устойчивости ранжирования"""
 
 import pandas as pd
 import pytest

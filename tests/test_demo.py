@@ -1,4 +1,4 @@
-"""Tests for the reproducible command-line demonstration."""
+"""проверки воспроизводимой демонстрации в терминале"""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_demo_script_runs_and_shows_success_and_structured_error() -> None:
-    """The demo must expose both the normal result and the error contract."""
+    """демонстрация должна показывать результат и формат ошибки"""
 
     completed = subprocess.run(
         [sys.executable, "scripts/run_demo.py"],

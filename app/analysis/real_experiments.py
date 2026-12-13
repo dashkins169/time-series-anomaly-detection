@@ -1,4 +1,4 @@
-"""Reproducible detector runs on the downloaded external datasets."""
+"""воспроизводимые запуски детекторов на внешних данных"""
 
 from __future__ import annotations
 
@@ -64,7 +64,7 @@ _MANIFEST_DEPENDENCIES = (
 
 @dataclass(frozen=True)
 class RealBenchmarkConfig:
-    """Frozen detector settings and selected external series."""
+    """зафиксированные настройки детекторов и выбранные ряды"""
 
     nab_series: tuple[str, ...] = ("ambient_temperature_system_failure",)
     tcpd_series: tuple[str, ...] = ("bank", "brent_spot")
@@ -117,7 +117,7 @@ class RealBenchmarkConfig:
         _validate_metadata_text(self.parameter_source, "parameter_source")
 
     def penalty_for(self, method: str) -> float:
-        """Return a method-specific penalty or the legacy shared fallback."""
+        """возвращает штраф для метода или общее запасное значение"""
 
         overrides = {
             "pelt": self.pelt_penalty,
@@ -132,7 +132,7 @@ class RealBenchmarkConfig:
 
 @dataclass(frozen=True)
 class RealBenchmarkResult:
-    """Flat tables produced by one reproducible real-data run."""
+    """таблицы результатов одного эксперимента на реальных данных"""
 
     nab_runs: pd.DataFrame
     nab_summary: pd.DataFrame
@@ -145,12 +145,9 @@ def save_real_benchmark(
     result: RealBenchmarkResult,
     output_directory: Path,
 ) -> dict[str, Path]:
-    """Save all benchmark tables as reproducible CSV files.
+    """сохраняет результаты эксперимента в CSV
 
-    The returned mapping makes the generated artifacts explicit for callers
-    such as a notebook, a report builder, or the web application's analytics
-    layer.  DataFrame indices are not persisted because row identity is
-    represented by the named columns in each table.
+    возвращает пути созданных файлов; индексы DataFrame не сохраняются, поскольку строки определяются именованными столбцами
     """
 
     output_directory = Path(output_directory)
@@ -175,7 +172,7 @@ def save_reproducible_real_benchmark(
     *,
     overwrite: bool = False,
 ) -> dict[str, Path]:
-    """Save versioned real-data results without overwriting legacy CSV files."""
+    """сохраняет версию результатов без перезаписи прежних CSV"""
 
     if result.config is None:
         raise ValueError("result.config is required for reproducible export")
@@ -218,7 +215,7 @@ def save_reproducible_real_benchmark(
 
 
 def pilot_real_benchmark_config() -> RealBenchmarkConfig:
-    """Return the approved pilot profile: one NAB and two TCPD series."""
+    """возвращает пилотную конфигурацию с одним рядом NAB и двумя TCPD"""
 
     return RealBenchmarkConfig()
 
@@ -227,7 +224,7 @@ def full_real_benchmark_config(
     nab_series: tuple[str, ...],
     tcpd_series: tuple[str, ...],
 ) -> RealBenchmarkConfig:
-    """Build a full-profile config while keeping pilot parameters frozen."""
+    """создает полную конфигурацию с сохранением пилотных параметров"""
 
     normalized_nab_series = tuple(Path(name).stem for name in nab_series)
     return RealBenchmarkConfig(
@@ -240,7 +237,7 @@ def real_synthetic_selected_v1(
     nab_series: tuple[str, ...] = tuple(Path(name).stem for name in NAB_SERIES),
     tcpd_series: tuple[str, ...] = TCPD_SERIES,
 ) -> RealBenchmarkConfig:
-    """Return the frozen real-data profile selected only on synthetic tuning."""
+    """возвращает конфигурацию, выбранную только на синтетических данных"""
 
     return RealBenchmarkConfig(
         nab_series=tuple(Path(name).stem for name in nab_series),
@@ -262,7 +259,7 @@ def real_synthetic_selected_v1(
 
 
 def build_real_benchmark_manifest(config: RealBenchmarkConfig) -> dict[str, object]:
-    """Describe the exact deterministic protocol used by a real-data run."""
+    """описывает воспроизводимый протокол эксперимента на реальных данных"""
 
     return {
         "configuration_id": config.configuration_id,
@@ -300,11 +297,9 @@ def run_real_benchmark(
     destination: Path = DEFAULT_DESTINATION,
     config: RealBenchmarkConfig | None = None,
 ) -> RealBenchmarkResult:
-    """Run fixed-parameter detectors on selected NAB and TCPD files.
+    """запускает детекторы с фиксированными параметрами на NAB и TCPD
 
-    Parameters are intentionally not tuned on these real series.  The output
-    tables therefore measure transfer from the already established synthetic
-    configuration rather than best-case performance on the same data.
+    параметры не подбираются на этих рядах: эксперимент проверяет перенос настроек с синтетических данных
     """
 
     selected = config or pilot_real_benchmark_config()
@@ -488,11 +483,9 @@ def run_real_benchmark(
 
 
 def summarize_nab_runs(nab_runs: pd.DataFrame) -> pd.DataFrame:
-    """Aggregate official NAB scores at corpus level for each detector.
+    """сводит официальные оценки NAB по всем файлам для каждого детектора
 
-    NAB normalizes after summing raw, null, and perfect scores over all files.
-    This is intentionally different from taking the arithmetic mean of the
-    per-file normalized scores stored in ``nab_runs``.
+    нормализация производится после суммирования исходных оценок, а не усреднением нормализованных значений отдельных файлов
     """
 
     required_columns = {
@@ -563,16 +556,10 @@ def summarize_tcpd_runs_by_annotation_status(
     tcpd_runs: pd.DataFrame,
     annotations: Mapping[str, Mapping[str, Sequence[int]]],
 ) -> pd.DataFrame:
-    """Summarize TCPD results separately for changed and unchanged series.
+    """сводит результаты TCPD отдельно для рядов с разметкой изменений и без нее
 
-    A dataset is classified as ``with_change_points`` when at least one of its
-    annotators marked a change point.  Aggregation is performed over
-    ``tcpd_runs`` rows, so each dataset-method run contributes once; the five
-    annotator rows are not treated as five independent datasets.
-
-    The official TCPDBench metrics are intentionally left unchanged.  This
-    report only prevents datasets with no annotated change points from being
-    silently mixed with datasets that contain annotated changes.
+    ряд считается содержащим изменения, если их отметил хотя бы один эксперт
+    каждый запуск датасета и метода учитывается один раз; официальные метрики не изменяются
     """
 
     required_columns = {"dataset", "method", "official_f1", "covering"}
@@ -616,7 +603,7 @@ def summarize_tcpd_runs_by_annotation_status(
 
 
 def iter_nab_detectors(config: RealBenchmarkConfig):
-    """Yield the fixed anomaly detectors used by the real-data benchmark."""
+    """возвращает фиксированные детекторы аномалий для эксперимента"""
 
     yield "mad", AnomalyDetector(threshold=config.mad_threshold), config.mad_threshold, None
     yield "iqr", IQRAnomalyDetector(multiplier=config.iqr_multiplier), config.iqr_multiplier, None
@@ -632,7 +619,7 @@ def iter_nab_detectors(config: RealBenchmarkConfig):
 
 
 def iter_tcpd_detectors(config: RealBenchmarkConfig):
-    """Yield the fixed change-point detectors used by the real-data benchmark."""
+    """возвращает фиксированные детекторы изменений для эксперимента"""
 
     pelt_penalty = config.penalty_for("pelt")
     yield "pelt", ChangePointDetector(penalty=pelt_penalty), pelt_penalty, None
