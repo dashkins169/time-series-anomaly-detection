@@ -1,4 +1,4 @@
-"""Tests for reproducible synthetic time-series generation."""
+"""проверки воспроизводимой генерации временных рядов"""
 
 import pandas as pd
 import pytest

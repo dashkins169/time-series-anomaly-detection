@@ -1,4 +1,4 @@
-"""JSON-compatible representations of analytical results."""
+"""подготовка результатов анализа для JSON"""
 
 from __future__ import annotations
 
@@ -20,12 +20,10 @@ def analysis_result_to_dict(
     value_column: str = "value",
     include_data: bool = True,
 ) -> dict[str, object]:
-    """Convert an analysis result into a JSON-compatible dictionary.
+    """преобразует результат анализа в словарь для JSON
 
-    The output uses stable ``timestamp`` and ``value`` keys even when the
-    source DataFrame uses custom column names. ``NaN`` and pandas missing
-    values become ``None``. Set ``include_data=False`` to return only detected
-    events and metadata.
+    имена timestamp и value сохраняются независимо от названий входных столбцов
+    пропущенные значения становятся None; include_data=False исключает ряд из ответа
     """
 
     response: dict[str, object] = {
@@ -55,7 +53,7 @@ def _serialize_data(
     timestamp_column: str,
     value_column: str,
 ) -> list[dict[str, object]]:
-    """Serialize the prepared time series as a list of records."""
+    """преобразует подготовленный ряд в список записей"""
 
     missing_columns = {
         column
@@ -78,7 +76,7 @@ def _serialize_data(
 
 
 def _serialize_anomalies(result: AnalysisResult) -> list[dict[str, object]]:
-    """Serialize point anomalies as self-contained records."""
+    """преобразует аномалии в отдельные записи"""
 
     anomalies = result.anomalies
     return [
@@ -101,7 +99,7 @@ def _serialize_anomalies(result: AnalysisResult) -> list[dict[str, object]]:
 def _serialize_change_points(
     result: AnalysisResult,
 ) -> list[dict[str, object]]:
-    """Serialize structural changes as self-contained records."""
+    """преобразует структурные изменения в отдельные записи"""
 
     change_points = result.change_points
     return [
@@ -118,7 +116,7 @@ def _serialize_change_points(
 
 
 def _json_safe(value: Any) -> Any:
-    """Convert supported pandas and numeric values to JSON-safe values."""
+    """преобразует значения pandas и числа в формат для JSON"""
 
     if value is None or value is pd.NA or value is pd.NaT:
         return None

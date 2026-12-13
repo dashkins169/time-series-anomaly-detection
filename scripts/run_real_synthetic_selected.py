@@ -1,4 +1,4 @@
-"""Run the frozen real benchmark with synthetic-selected parameters."""
+"""запуск эксперимента на реальных данных с параметрами, выбранными на синтетических"""
 
 from __future__ import annotations
 

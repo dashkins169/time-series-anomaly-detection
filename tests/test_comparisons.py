@@ -1,4 +1,4 @@
-"""Tests for multi-algorithm comparison benchmarks."""
+"""проверки сравнения нескольких алгоритмов"""
 
 import pandas as pd
 import pytest

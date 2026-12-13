@@ -1,4 +1,4 @@
-"""Tests for the reproducible web-demonstration data bundle."""
+"""проверки демонстрационных данных для сайта"""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""Tests for detector runtime benchmarking."""
+"""проверки измерения времени детекторов"""
 
 from pathlib import Path
 

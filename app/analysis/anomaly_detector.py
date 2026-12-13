@@ -1,4 +1,4 @@
-"""Point-anomaly detection component."""
+"""поиск точечных аномалий"""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ from .models import AnomalyResult
 
 
 class AnomalyDetector:
-    """Detect isolated anomalous observations in a prepared time series."""
+    """находит отдельные аномальные наблюдения в подготовленном ряду"""
 
     def __init__(
         self,
@@ -27,10 +27,10 @@ class AnomalyDetector:
         self.value_column = value_column
 
     def detect(self, data: pd.DataFrame) -> AnomalyResult:
-        """Return detected anomalies using the modified MAD z-score.
+        """возвращает аномалии по модифицированному MAD z-score
 
-        ``data`` must contain the configured timestamp and value columns.
-        Indices in the result are positional indices in the supplied frame.
+        в data должны быть настроенные столбцы даты и значения
+        индексы результата относятся к переданной таблице
         """
 
         self._validate_input(data)

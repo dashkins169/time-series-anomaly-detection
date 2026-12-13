@@ -1,4 +1,4 @@
-"""Reproducible experiments for evaluating the analytical pipeline."""
+"""воспроизводимые эксперименты для оценки анализа"""
 
 from __future__ import annotations
 
@@ -27,7 +27,7 @@ from .synthetic_data import (
 
 @dataclass(frozen=True)
 class SyntheticExperimentResult:
-    """Pipeline output and metrics for one synthetic-series experiment."""
+    """результат и метрики одного эксперимента на синтетическом ряду"""
 
     generated_data: pd.DataFrame
     analyzed_data: pd.DataFrame
@@ -42,7 +42,7 @@ class SyntheticExperimentResult:
 
 @dataclass(frozen=True)
 class SyntheticBenchmarkConfig:
-    """Parameter grid for the change-point benchmark."""
+    """набор параметров для оценки структурных изменений"""
 
     noise_stds: tuple[float, ...] = (0.5, 1.0, 2.0)
     missing_value_rates: tuple[float, ...] = (0.0, 0.1, 0.2)
@@ -56,7 +56,7 @@ class SyntheticBenchmarkConfig:
     scenario_names: tuple[str, ...] = ("piecewise_constant",)
 
     def __post_init__(self) -> None:
-        """Validate the benchmark grid before running experiments."""
+        """проверяет параметры перед запуском эксперимента"""
 
         _validate_common_grid(
             noise_stds=self.noise_stds,
@@ -78,7 +78,7 @@ class SyntheticBenchmarkConfig:
 
 @dataclass(frozen=True)
 class AnomalyBenchmarkConfig:
-    """Parameter grid for the point-anomaly benchmark."""
+    """набор параметров для оценки точечных аномалий"""
 
     noise_stds: tuple[float, ...] = (0.5, 1.0, 2.0)
     missing_value_rates: tuple[float, ...] = (0.0, 0.1, 0.2)
@@ -93,7 +93,7 @@ class AnomalyBenchmarkConfig:
     scenario_names: tuple[str, ...] = ("piecewise_constant",)
 
     def __post_init__(self) -> None:
-        """Validate the anomaly benchmark grid before running it."""
+        """проверяет параметры перед запуском эксперимента"""
 
         _validate_common_grid(
             noise_stds=self.noise_stds,
@@ -127,7 +127,7 @@ class AnomalyBenchmarkConfig:
 
 @dataclass(frozen=True)
 class SyntheticBenchmarkResult:
-    """Raw runs and aggregated metrics for a benchmark parameter grid."""
+    """результаты запусков и сводные метрики по параметрам"""
 
     runs: pd.DataFrame
     summary: pd.DataFrame
@@ -138,7 +138,7 @@ class SyntheticBenchmarkResult:
 
 
 def _validate_positive_grid(values: tuple[float, ...], name: str) -> None:
-    """Ensure that a numeric grid contains only finite positive values."""
+    """проверяет, что значения сетки конечны и положительны"""
 
     if any(
         not isinstance(value, Real)
@@ -159,7 +159,7 @@ def _validate_common_grid(
     segment_lengths: tuple[int, ...],
     segment_means: tuple[float, ...],
 ) -> None:
-    """Validate parameters shared by both benchmark tracks."""
+    """проверяет общие параметры экспериментов"""
 
     _validate_non_empty_grid(noise_stds, "noise_stds")
     _validate_non_empty_grid(missing_value_rates, "missing_value_rates")
@@ -188,7 +188,7 @@ def _validate_common_grid(
 
 
 def _validate_seed_grid(values: tuple[int, ...], name: str) -> None:
-    """Ensure that a seed grid contains at least two unique integers."""
+    """проверяет, что заданы как минимум два разных seed"""
 
     if len(values) < 2:
         raise ValueError(f"{name} must contain at least two values")
@@ -202,7 +202,7 @@ def _validate_seed_grid(values: tuple[int, ...], name: str) -> None:
 
 
 def _validate_scenario_names(values: tuple[str, ...]) -> None:
-    """Ensure that the scenario grid contains supported unique names."""
+    """проверяет уникальность и допустимость сценариев"""
 
     if not values:
         raise ValueError("scenario_names must not be empty")
@@ -217,7 +217,7 @@ def _validate_scenario_names(values: tuple[str, ...]) -> None:
 
 
 def _change_point_positions(segment_lengths: tuple[int, ...]) -> tuple[int, ...]:
-    """Return canonical boundaries between consecutive segments."""
+    """возвращает границы между соседними сегментами"""
 
     position = 0
     points: list[int] = []
@@ -234,11 +234,9 @@ def run_synthetic_experiment(
     start: str | pd.Timestamp = "2024-01-01",
     frequency: str = "h",
 ) -> SyntheticExperimentResult:
-    """Run the pipeline on synthetic data with known change points.
+    """анализирует синтетический ряд с известными точками изменений
 
-    Ground-truth timestamps are converted to positional indices after
-    preprocessing. This keeps evaluation correct when preprocessing inserts,
-    removes, or reorders observations.
+    после подготовки даты разметки переводятся в позиционные индексы, чтобы учесть изменение порядка и числа наблюдений
     """
 
     generated = SyntheticSeriesGenerator(config).generate(
@@ -286,7 +284,7 @@ def run_synthetic_experiment(
 def run_change_point_benchmark(
     config: SyntheticBenchmarkConfig | None = None,
 ) -> SyntheticBenchmarkResult:
-    """Run a reproducible benchmark for structural change detection."""
+    """запускает воспроизводимое сравнение поиска структурных изменений"""
 
     selected_config = (
         config if config is not None else SyntheticBenchmarkConfig()
@@ -353,7 +351,7 @@ def run_change_point_benchmark(
 def run_synthetic_benchmark(
     config: SyntheticBenchmarkConfig | None = None,
 ) -> SyntheticBenchmarkResult:
-    """Backward-compatible alias for :func:`run_change_point_benchmark`."""
+    """сохраняет совместимость с прежним именем run_change_point_benchmark"""
 
     return run_change_point_benchmark(config)
 
@@ -361,7 +359,7 @@ def run_synthetic_benchmark(
 def run_anomaly_benchmark(
     config: AnomalyBenchmarkConfig | None = None,
 ) -> SyntheticBenchmarkResult:
-    """Run a reproducible benchmark for point-anomaly detection."""
+    """запускает воспроизводимое сравнение поиска точечных аномалий"""
 
     selected_config = (
         config if config is not None else AnomalyBenchmarkConfig()
@@ -428,7 +426,7 @@ def _timestamps_to_indices(
     timestamps: tuple[pd.Timestamp, ...],
     timestamp_column: str,
 ) -> tuple[int, ...]:
-    """Map known timestamps to their positions in the analyzed DataFrame."""
+    """сопоставляет известные даты с позициями в анализируемой таблице"""
 
     if timestamp_column not in data.columns:
         raise ValueError(f"Missing timestamp column: {timestamp_column!r}")
@@ -452,7 +450,7 @@ def _summarize_benchmark(
     runs: pd.DataFrame,
     group_columns: list[str],
 ) -> pd.DataFrame:
-    """Aggregate metric means and sample standard deviations by configuration."""
+    """сводит средние метрики и выборочные стандартные отклонения по настройкам"""
 
     metric_columns = ["precision", "recall", "f1", "mean_localization_error"]
     aggregations = {
@@ -473,14 +471,14 @@ def _summarize_benchmark(
 
 
 def _validate_non_empty_grid(values: tuple[object, ...], name: str) -> None:
-    """Ensure that a benchmark parameter grid is not empty."""
+    """проверяет, что набор параметров не пуст"""
 
     if not values:
         raise ValueError(f"{name} must not be empty")
 
 
 def _validate_rates(values: tuple[float, ...], name: str) -> None:
-    """Ensure that all rates belong to the closed interval [0, 1]."""
+    """проверяет, что доли находятся в диапазоне от 0 до 1 включительно"""
 
     if any(
         not isinstance(rate, Real)

@@ -1,4 +1,4 @@
-"""Tests for the boundary between a Flask route and the analysis service."""
+"""проверки взаимодействия маршрута Flask и аналитического сервиса"""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ def _web_entrypoint(
     body: Any,
     profile: str = "fast",
 ) -> tuple[dict[str, object], int]:
-    """Emulate a minimal route without adding Flask to the analytics package."""
+    """имитирует маршрут без зависимости аналитического модуля от Flask"""
 
     services = {
         "fast": AnalysisService(),

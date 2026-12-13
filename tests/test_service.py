@@ -1,4 +1,4 @@
-"""Tests for the application-facing analytical service."""
+"""проверки аналитического сервиса приложения"""
 
 import json
 

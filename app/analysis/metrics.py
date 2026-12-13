@@ -1,4 +1,4 @@
-"""Evaluation metrics for structural change point detection."""
+"""метрики обнаружения структурных изменений"""
 
 from dataclasses import dataclass
 from numbers import Integral
@@ -7,7 +7,7 @@ from typing import Sequence
 
 @dataclass(frozen=True)
 class DetectionMetrics:
-    """Summary of a one-to-one comparison of detected change points."""
+    """результат попарного сопоставления точек изменений"""
 
     true_positive: int
     false_positive: int
@@ -24,16 +24,13 @@ def evaluate_change_points(
     predicted_points: Sequence[int],
     tolerance: int = 3,
 ) -> DetectionMetrics:
-    """Evaluate predicted change points against reference point indices.
+    """сравнивает найденные границы с эталонной разметкой
 
-    A reference point and a predicted point are considered a match when their
-    absolute distance is no greater than ``tolerance``. Matching is one-to-one.
-    The matching maximizes the number of matches first and minimizes the total
-    localization error second.
+    точки совпадают, если расстояние между ними не больше tolerance; сопоставление взаимно однозначно
+    сначала выбирается максимальное число совпадений, затем минимальная суммарная ошибка
 
-    Empty-input conventions are explicit: when both collections are empty,
-    precision, recall, and F1 are 1.0. When only one collection is empty, F1
-    is 0.0. The mean localization error is ``None`` when there are no matches.
+    если оба набора пусты, precision, recall и F1 равны 1; если пуст только один, F1 равен 0
+    при отсутствии совпадений средняя ошибка положения равна None
     """
 
     if isinstance(tolerance, bool) or not isinstance(tolerance, Integral):
@@ -80,11 +77,9 @@ def evaluate_anomalies(
     true_indices: Sequence[int],
     predicted_indices: Sequence[int],
 ) -> DetectionMetrics:
-    """Evaluate point anomalies using exact one-to-one index matching.
+    """оценивает аномалии по точному взаимно однозначному совпадению индексов
 
-    Unlike change points, a point anomaly belongs to one specific observation,
-    so an offset prediction is not considered a match. The returned metrics
-    therefore always have ``tolerance=0``.
+    для точечных аномалий смещение не допускается, поэтому tolerance всегда равен 0
     """
 
     return evaluate_change_points(
@@ -97,11 +92,9 @@ def evaluate_anomalies(
 def _optimal_matching(
     references: list[int], predictions: list[int], tolerance: int
 ) -> tuple[int, float]:
-    """Return the best one-to-one matching for sorted points.
+    """находит оптимальное взаимно однозначное сопоставление отсортированных точек
 
-    For points on a line, an optimal matching can be chosen order-preserving:
-    crossing pairs can be uncrossed without increasing their total distance.
-    This reduces the problem to a dynamic program over prefixes of both lists.
+    порядок пар можно сохранить без увеличения суммарного расстояния; это позволяет использовать динамическое программирование
     """
 
     table: list[list[tuple[int, float]]] = [
@@ -128,7 +121,7 @@ def _optimal_matching(
 def _better_state(
     first: tuple[int, float], second: tuple[int, float]
 ) -> tuple[int, float]:
-    """Choose more matches, then the smaller total distance."""
+    """выбирает больше совпадений, затем меньшее суммарное расстояние"""
 
     if first[0] != second[0]:
         return first if first[0] > second[0] else second
@@ -136,7 +129,7 @@ def _better_state(
 
 
 def _validate_points(points: Sequence[int], name: str) -> tuple[int, ...]:
-    """Validate and normalize a collection of non-negative point indices."""
+    """проверяет и нормализует неотрицательные индексы точек"""
 
     try:
         normalized = tuple(points)

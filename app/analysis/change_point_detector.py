@@ -1,4 +1,4 @@
-"""Structural-change detection component."""
+"""поиск структурных изменений"""
 
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ from .models import ChangePointResult
 
 
 class ChangePointDetector:
-    """Detect changes in the statistical structure of a time series."""
+    """находит изменения статистических свойств ряда"""
 
     _PENALTY_MODES = {"dynamic", "robust_scale"}
 
@@ -50,11 +50,10 @@ class ChangePointDetector:
         self.value_column = value_column
 
     def detect(self, data: pd.DataFrame) -> ChangePointResult:
-        """Return detected structural changes using the PELT algorithm.
+        """возвращает структурные изменения, найденные методом PELT
 
-        ``data`` must contain the configured timestamp and value columns.
-        Returned indices are positional and point to the first observation of
-        a new segment; the final observation is not considered a change point.
+        в data должны быть настроенные столбцы даты и значения
+        индексы указывают на первое наблюдение нового сегмента, конец ряда не считается точкой изменения
         """
 
         self._validate_input(data)

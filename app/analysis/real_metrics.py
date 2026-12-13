@@ -1,9 +1,6 @@
-"""Metrics for evaluation on external NAB and TCPD datasets.
+"""метрики для внешних данных NAB и TCPD
 
-The module deliberately keeps external-data metrics separate from the core
-metrics module.  This makes the different evaluation protocols explicit:
-point-wise anomaly metrics are not interchangeable with event-wise metrics,
-and TCPD has several human annotations for one series.
+они отделены от основных метрик: оценка отдельных точек и событий различается, а TCPD содержит несколько экспертных разметок
 """
 
 from __future__ import annotations
@@ -20,7 +17,7 @@ from app.analysis.metrics import DetectionMetrics, evaluate_anomalies, evaluate_
 
 @dataclass(frozen=True)
 class NABEventMetrics:
-    """Event-level metrics after grouping adjacent predicted indices."""
+    """метрики событий после объединения соседних найденных точек"""
 
     true_positive: int
     false_positive: int
@@ -34,7 +31,7 @@ class NABEventMetrics:
 
 @dataclass(frozen=True)
 class NABProfileMetrics:
-    """Raw and normalized score for one official NAB cost profile."""
+    """исходная и нормализованная оценка для одного профиля NAB"""
 
     raw_score: float
     null_score: float
@@ -44,7 +41,7 @@ class NABProfileMetrics:
 
 @dataclass(frozen=True)
 class NABOfficialMetrics:
-    """Official NAB scores for all three application profiles."""
+    """официальные оценки NAB для трех профилей"""
 
     standard: NABProfileMetrics
     reward_low_fp_rate: NABProfileMetrics
@@ -53,7 +50,7 @@ class NABOfficialMetrics:
 
 @dataclass(frozen=True)
 class NABScoreMetrics:
-    """NAB metrics for a score series evaluated at one threshold."""
+    """метрики NAB для ряда оценок при заданном пороге"""
 
     threshold: float
     predicted_indices: tuple[int, ...]
@@ -62,7 +59,7 @@ class NABScoreMetrics:
 
 @dataclass(frozen=True)
 class NABMetrics:
-    """Project-defined and official NAB evaluation results."""
+    """результаты оценки NAB по правилам проекта и официальному протоколу"""
 
     index_based: DetectionMetrics
     event_based: NABEventMetrics
@@ -71,7 +68,7 @@ class NABMetrics:
 
 @dataclass(frozen=True)
 class TCPDMetrics:
-    """Project-defined and official TCPD metrics for one series."""
+    """метрики TCPD для одного ряда"""
 
     per_annotator: Mapping[str, DetectionMetrics]
     mean_precision: float
@@ -94,14 +91,10 @@ def evaluate_nab_metrics(
     series_length: int | None = None,
     probationary_percent: float = 0.15,
 ) -> NABMetrics:
-    """Evaluate NAB predictions using project and official protocols.
+    """оценивает предсказания NAB по протоколам проекта и NAB
 
-    ``anomaly_windows`` are inclusive index intervals.  Predicted indices are
-    grouped into contiguous runs before event matching.  When windows are
-    omitted, they are reconstructed as contiguous runs of ``true_indices``.
-    The explicit argument is preferable when the original timestamp windows
-    are available, because it preserves one event even if a series contains
-    missing rows.
+    окна включают обе границы; соседние предсказанные индексы объединяются в события
+    если окна не переданы, они восстанавливаются из соседних истинных индексов
     """
 
     true_points = _validate_points(true_indices, "true_indices")
@@ -142,12 +135,9 @@ def evaluate_nab_scores(
     *,
     probationary_percent: float = 0.15,
 ) -> NABScoreMetrics:
-    """Evaluate a full anomaly-score series at an explicit threshold.
+    """оценивает ряд оценок аномальности при заданном пороге
 
-    The threshold is intentionally explicit. Selecting it on labelled data is a
-    tuning operation and must be performed on a separate tuning split. The
-    real-data benchmark passes the detector's frozen threshold here, so its
-    final score is not optimized on the evaluation labels.
+    порог должен выбираться отдельно на данных подбора, а не на итоговой разметке
     """
 
     scores = _validate_score_series(anomaly_scores)
@@ -187,12 +177,9 @@ def select_nab_threshold(
     ] = "standard",
     probationary_percent: float = 0.15,
 ) -> float:
-    """Select a threshold on a labelled tuning series.
+    """выбирает порог на размеченном ряду для подбора
 
-    Every distinct score produces a distinct binary prediction set. An extra
-    threshold above the maximum score represents the null detector. The
-    selected threshold maximizes the requested normalized NAB profile; ties
-    prefer the larger threshold, which yields fewer alerts.
+    перебираются различные оценки и порог выше максимума; при равной метрике выбирается больший порог с меньшим числом тревог
     """
 
     scores = _validate_score_series(anomaly_scores)
@@ -232,16 +219,11 @@ def evaluate_tcpd_metrics(
     series_length: int,
     tolerance: int = 5,
 ) -> TCPDMetrics:
-    """Evaluate change points against all TCPD annotators.
+    """оценивает точки изменений по всем экспертным разметкам TCPD
 
-    ``mean_*`` values are simple averages of the corresponding per-annotator
-    metrics.  ``aggregate_*`` preserves the project's previous aggregate
-    protocol: precision is measured against the union of annotated points,
-    recall is averaged across annotators, and F1 combines those two values.
-    The ``official_*`` values follow TCPDBench: boundary point ``0`` is added
-    to every annotation and prediction, and each true point is matched to the
-    nearest unused prediction within ``tolerance``.  ``covering`` compares the
-    induced segment partitions and is the mean covering over all annotators.
+    mean содержит средние метрики экспертов, aggregate использует объединение точек и средний recall
+    official следует TCPDBench с технической границей 0 и сопоставлением ближайших точек
+    covering сравнивает разбиения ряда на сегменты
     """
 
     length = _validate_series_length(series_length)
@@ -308,7 +290,7 @@ def nab_timestamp_windows_to_indices(
     data: pd.DataFrame,
     anomaly_windows: Sequence[tuple[pd.Timestamp, pd.Timestamp]],
 ) -> tuple[tuple[int, int], ...]:
-    """Convert timestamp windows to inclusive positional row-index windows."""
+    """преобразует временные окна в интервалы индексов с включенными границами"""
 
     if "timestamp" not in data.columns:
         raise ValueError("data must contain a timestamp column")
@@ -334,11 +316,9 @@ def _evaluate_events(
     windows: Sequence[tuple[int, int]],
     predictions: Sequence[int],
 ) -> NABEventMetrics:
-    """Match each labelled window to at most one predicted event.
+    """сопоставляет каждому окну не более одного найденного события
 
-    Adjacent predicted indices form one predicted event.  The resulting
-    interval graph is matched one-to-one, so a predicted event cannot close
-    two labelled windows and a labelled window cannot consume two predictions.
+    соседние индексы объединяются в событие, сопоставление взаимно однозначно
     """
 
     predicted_events = _indices_to_windows(predictions)
@@ -424,14 +404,9 @@ def _nab_raw_score(
     fn_weight: float,
     fp_weight: float,
 ) -> float:
-    """Reproduce the official NAB fixed-threshold scoring sweep.
+    """рассчитывает исходную оценку NAB для бинарных предсказаний
 
-    The detector output is interpreted as a binary score: predicted indices
-    have score ``1`` and all other indices have score ``0``.  Therefore the
-    threshold equivalent to the project's index output is any value in
-    ``(0, 1]``.  The implementation follows NAB's ``Sweeper``: one maximum
-    contribution is retained per anomaly window, while false-positive points
-    accumulate their time-dependent penalties.
+    в каждом окне сохраняется максимальный вклад, а штрафы за ложные срабатывания накапливаются
     """
 
     probationary_length = min(
@@ -505,7 +480,7 @@ def _maximum_interval_matching(
     true_windows: Sequence[tuple[int, int]],
     predicted_windows: Sequence[tuple[int, int]],
 ) -> int:
-    """Return the maximum one-to-one matching count for two interval sets."""
+    """возвращает максимальное число взаимно однозначных совпадений интервалов"""
 
     matched_true: dict[int, int] = {}
 
@@ -549,7 +524,7 @@ def _tcpd_official_f_measure(
     predictions: Sequence[int],
     tolerance: int,
 ) -> tuple[float, float, float]:
-    """Calculate the TCPDBench boundary-aware precision, recall, and F1."""
+    """рассчитывает precision, recall и F1 по протоколу TCPDBench"""
 
     annotated_points = {
         annotator: set(points)
@@ -582,7 +557,7 @@ def _tcpd_true_positive_count(
     predicted_points: Iterable[int],
     tolerance: int,
 ) -> int:
-    """Match points using TCPDBench's set-based greedy procedure."""
+    """сопоставляет точки жадным методом TCPDBench"""
 
     available = set(list(predicted_points))
     matched = 0
@@ -652,8 +627,8 @@ def _validate_score_series(scores: Sequence[float]) -> tuple[float, ...]:
         raise ValueError("anomaly_scores must contain numbers") from error
     if any(math.isnan(score) or score < 0 for score in normalized):
         raise ValueError("anomaly_scores must contain non-negative numbers")
-    # A zero-MAD detector can use +inf for an extreme point. Replace it only
-    # inside the scoring protocol so threshold enumeration remains finite.
+    # при нулевом mad оценка может быть бесконечной
+    # заменяем ее только при расчете метрики, чтобы перебрать пороги
     maximum = float("1.7976931348623157e+308")
     return tuple(maximum if math.isinf(score) else score for score in normalized)
 

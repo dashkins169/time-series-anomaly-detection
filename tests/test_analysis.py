@@ -1,4 +1,4 @@
-"""Contract tests for the analytical layer."""
+"""проверки контракта аналитической части"""
 
 import math
 from datetime import datetime, timezone

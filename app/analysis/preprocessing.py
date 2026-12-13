@@ -1,4 +1,4 @@
-"""Input validation and preparation for time-series analysis."""
+"""проверка и подготовка временного ряда"""
 
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ _NUMERIC_TIMESTAMP_PATTERN = re.compile(r"^[+-]?\d+(?:\.\d+)?$")
 
 
 class TimeSeriesPreprocessingError(ValueError):
-    """Raised when a time series cannot be prepared for analysis."""
+    """ошибка подготовки временного ряда"""
 
     def __init__(
         self,
@@ -33,16 +33,16 @@ class TimeSeriesPreprocessingError(ValueError):
 
 
 class TimeSeriesPreprocessor:
-    """Validate and prepare a DataFrame with timestamp and value columns.
+    """проверяет и подготавливает таблицу с датами и значениями
 
-    When ``frequency`` is provided, the input is reindexed to a regular
-    timeline between its first and last timestamp. Original timestamps that
-    do not fall on that grid are preserved as well, so observations are not
-    silently discarded. Missing values are reported in the result and filled
-    according to ``fill_method``. The ``reject`` method fails before detectors
-    receive imputed data, while ``none`` leaves missing values untouched for
-    callers that manage them separately.
-    Duplicate timestamps are combined by taking the mean value.
+    если задана ``frequency``, ряд приводится к регулярной сетке
+    между первой и последней датой; исходные даты, не совпавшие с узлами сетки
+    также сохраняются, чтобы не терять наблюдения
+    пропуски отмечаются в результате и заполняются
+    согласно ``fill_method``; ``reject`` отклоняет данные с пропусками
+    а ``none`` оставляет их для отдельной обработки
+    
+    повторяющиеся даты объединяются усреднением
     """
 
     def __init__(
@@ -87,10 +87,9 @@ class TimeSeriesPreprocessor:
         self.timestamp_unit = timestamp_unit
 
     def preprocess(self, data: pd.DataFrame) -> PreprocessingResult:
-        """Validate and prepare *data* for downstream detectors.
+        """проверяет и подготавливает данные для детекторов
 
-        The returned frame contains the configured timestamp and value
-        columns, sorted by timestamp. The input frame is never modified.
+        результат отсортирован по дате; исходная таблица не изменяется
         """
 
         self._validate_input(data)
@@ -407,7 +406,7 @@ class TimeSeriesPreprocessor:
 
 
 def _optional_float(value: object) -> float | None:
-    """Convert a pandas statistic to an optional Python float."""
+    """преобразует статистику pandas в float или None"""
 
     if pd.isna(value):
         return None
@@ -417,7 +416,7 @@ def _optional_float(value: object) -> float | None:
 def _summarize_time_regularity(
     timestamps: pd.Index,
 ) -> tuple[bool, int, float]:
-    """Summarize equality of elapsed timestamp intervals in seconds."""
+    """проверяет регулярность временных интервалов"""
 
     if len(timestamps) < 2:
         return True, 0, 0.0

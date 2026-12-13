@@ -1,4 +1,4 @@
-"""Tests for baseline detectors used in algorithm comparisons."""
+"""проверки базовых детекторов для сравнения алгоритмов"""
 
 import pandas as pd
 import pytest

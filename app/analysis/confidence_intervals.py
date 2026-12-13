@@ -1,4 +1,4 @@
-"""Bootstrap confidence intervals for benchmark metrics."""
+"""доверительные интервалы метрик с помощью bootstrap"""
 
 from __future__ import annotations
 
@@ -15,11 +15,9 @@ def bootstrap_mean_confidence_interval(
     confidence_level: float = 0.95,
     random_state: int | None = 42,
 ) -> tuple[float, float]:
-    """Return a percentile bootstrap interval for the sample mean.
+    """рассчитывает процентильный bootstrap-интервал среднего
 
-    The observations in ``values`` are treated as independent units. In this
-    project one observation is one evaluation seed, not one detector run
-    under a different benchmark condition.
+    наблюдения считаются независимыми; здесь одно наблюдение соответствует одному seed, а не отдельному условию эксперимента
     """
 
     normalized = np.asarray(tuple(values), dtype=float)

@@ -1,4 +1,4 @@
-"""Paired statistical comparisons for final benchmark results."""
+"""парное статистическое сравнение результатов экспериментов"""
 
 from __future__ import annotations
 
@@ -28,13 +28,9 @@ def compare_methods(
     confidence_level: float = 0.95,
     random_state: int | None = 42,
 ) -> pd.DataFrame:
-    """Compare every method pair using paired seed-level differences.
+    """попарно сравнивает методы по разностям метрик для одинаковых seed
 
-    For each scenario and for the overall result, conditions are first
-    averaged inside every seed. The paired difference is then
-    ``metric(method_a) - metric(method_b)`` for the same seed. This prevents
-    the comparison from treating identical synthetic series as independent
-    observations.
+    условия сначала усредняются внутри каждого seed, чтобы одинаковые ряды не считались независимыми
     """
 
     seed_metrics, methods = _prepare_seed_metrics(runs, metric)
@@ -88,10 +84,9 @@ def method_rank_stability(
     *,
     metric: str = "f1",
 ) -> pd.DataFrame:
-    """Measure how often each method wins across evaluation seeds.
+    """оценивает частоту побед методов по seed
 
-    Ties receive fractional credit. For example, if two methods share the
-    highest F1 on one seed, each receives 0.5 win for that seed.
+    при равенстве победа делится между методами
     """
 
     seed_metrics, methods = _prepare_seed_metrics(runs, metric)
@@ -162,7 +157,7 @@ def _validate_comparison_matrix(
     condition_columns: list[str],
     methods: tuple[str, ...],
 ) -> None:
-    """Reject duplicate or unbalanced method/condition/seed observations."""
+    """отклоняет дубли и несбалансированные сочетания методов, условий и seed"""
 
     observation_columns = [*condition_columns, "seed", "method"]
     if runs.duplicated(observation_columns).any():

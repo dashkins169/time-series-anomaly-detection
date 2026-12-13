@@ -1,4 +1,4 @@
-"""Tests for change point evaluation metrics."""
+"""проверки метрик структурных изменений"""
 
 import pytest
 

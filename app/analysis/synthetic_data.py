@@ -1,4 +1,4 @@
-"""Reproducible synthetic time-series data for experiments."""
+"""воспроизводимые синтетические ряды для экспериментов"""
 
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ SUPPORTED_SCENARIOS = {
 
 @dataclass(frozen=True)
 class SyntheticSeriesConfig:
-    """Configuration of a piecewise-constant synthetic time series."""
+    """настройки кусочно-постоянного синтетического ряда"""
 
     segment_lengths: tuple[int, ...] = (100, 100, 100)
     segment_means: tuple[float, ...] = (10.0, 20.0, 5.0)
@@ -38,7 +38,7 @@ class SyntheticSeriesConfig:
 
 @dataclass(frozen=True)
 class SyntheticSeriesResult:
-    """Generated observations together with their known ground truth."""
+    """сгенерированные наблюдения и их известная разметка"""
 
     data: pd.DataFrame
     true_change_points: tuple[int, ...]
@@ -49,7 +49,7 @@ class SyntheticSeriesResult:
 
 
 class SyntheticSeriesGenerator:
-    """Generate reproducible piecewise-constant time series."""
+    """генерирует воспроизводимые кусочно-постоянные ряды"""
 
     def __init__(self, config: SyntheticSeriesConfig) -> None:
         self._validate_config(config)
@@ -60,7 +60,7 @@ class SyntheticSeriesGenerator:
         start: str | pd.Timestamp = "2024-01-01",
         frequency: str = "h",
     ) -> SyntheticSeriesResult:
-        """Generate observations and return their known ground truth."""
+        """генерирует наблюдения и возвращает известную разметку"""
 
         rng = np.random.default_rng(self.config.seed)
         sample_count = sum(self.config.segment_lengths)
