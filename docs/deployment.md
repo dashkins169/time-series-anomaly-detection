@@ -1,17 +1,28 @@
-﻿# Развёртывание
+# Развёртывание
 
-## Текущее состояние
+## Проверенное окружение
 
-Приложение запускается вручную. Команды установки и запуска приведены в [README](../README.md). Отдельная команда `python -m scripts.process_incoming` обрабатывает CSV из `data/incoming/` и сохраняет результаты в SQLite.
+Проверено на Debian 12 ARM64, Python 3.11 и Gunicorn 27.0.1. Служба `time-series-anomaly-detection.service` запускает приложение на `127.0.0.1:8000`. Её unit-файл: `deploy/time-series-anomaly-detection.service`.
 
-Виртуальная машина с Debian доступна, но актуальная версия проекта и настройки ещё требуют проверки в ней. CRON и служба systemd для проекта пока не настроены. Не считаем настройки выполненными до проверки.
+Проверены `systemctl stop`, `start`, `is-active` и ручной `restart`: после перезапуска служба была `active`. Главная страница и сохранённый результат `mixed.csv` открылись.
 
-## Что предстоит
+## Управление службой
 
-1. Перенести актуальную версию проекта в Debian и установить зависимости.
-2. Проверить ручной запуск приложения и обработчика CSV.
-3. Настроить и проверить выполнение обработчика через CRON.
-4. Настроить службу приложения и проверить запуск, остановку и состояние через `systemctl`.
-5. Зафиксировать реальные пути, команды и результаты проверки здесь.
+Из корня проекта установите зависимости и скопируйте unit-файл:
 
-Публикация на удалённом сервере не обязательна и рассматривается отдельно.
+```bash
+.venv/bin/python -m pip install -r requirements.txt
+sudo cp deploy/time-series-anomaly-detection.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now time-series-anomaly-detection.service
+```
+
+Для управления и проверки:
+
+```bash
+sudo systemctl stop time-series-anomaly-detection.service
+sudo systemctl start time-series-anomaly-detection.service
+sudo systemctl is-active time-series-anomaly-detection.service
+```
+
+Приложение доступно на `http://127.0.0.1:8000`. В unit-файле указаны пользователь `dasha` и каталог `/home/dasha/time-series-anomaly-detection`. На другой машине измените `User`, `WorkingDirectory` и пути в `ExecStart` под своё окружение.

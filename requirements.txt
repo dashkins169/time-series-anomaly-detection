@@ -12,3 +12,5 @@ Flask==3.0.3
 pytest==8.4.2
 jupyter==1.0.0
 ipykernel==6.29.4
+
+gunicorn==27.0.1

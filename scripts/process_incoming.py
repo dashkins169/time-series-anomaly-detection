@@ -1,5 +1,3 @@
-# обработка новых csv и перенос успешно сохраненных файлов
-
 import hashlib
 import io
 import json
@@ -13,8 +11,6 @@ from app.analysis.service import AnalysisService
 from app.storage import AnalysisRepository
 
 
-# обрабатываем содержимое файла и сохраняем независимую копию
-
 def process_incoming_file(csv_path, db_path, processed_dir):
     try:
         content = csv_path.read_bytes()
@@ -22,7 +18,6 @@ def process_incoming_file(csv_path, db_path, processed_dir):
         db = sqlite3.connect(db_path, timeout=30)
         try:
             repository = AnalysisRepository(db)
-            repository.create_table()
             run_id = repository.find_incoming_run(file_hash)
             created = False
             if run_id is None:
@@ -34,7 +29,7 @@ def process_incoming_file(csv_path, db_path, processed_dir):
         finally:
             db.close()
 
-        # записываем именно те байты, которые были проанализированы
+        # Архивируем те же байты, которые были переданы в анализ.
         destination = processed_dir / f"{run_id}_{file_hash}.csv"
         try:
             with destination.open("xb") as archive:
@@ -43,7 +38,7 @@ def process_incoming_file(csv_path, db_path, processed_dir):
             if hashlib.sha256(destination.read_bytes()).hexdigest() != file_hash:
                 raise FileExistsError(f"проверьте файл в processed: {destination.name}")
 
-        # не удаляем входящий файл, если его содержимое изменилось
+        # Не удаляем исходник, если он изменился после чтения.
         if csv_path.read_bytes() != content:
             raise ValueError("исходный файл изменился во время обработки")
         csv_path.unlink()
@@ -55,8 +50,6 @@ def process_incoming_file(csv_path, db_path, processed_dir):
         return False
 
 
-# блокировка освобождается системой при завершении процесса
-
 def main():
     project_root = Path(__file__).resolve().parent.parent
     incoming_dir = project_root / "data" / "incoming"
@@ -67,6 +60,7 @@ def main():
     lock_db = sqlite3.connect(incoming_dir / ".processing-lock.db", timeout=0)
     try:
         try:
+            # Блокировка действует до закрытия соединения.
             lock_db.execute("BEGIN EXCLUSIVE")
         except sqlite3.OperationalError as error:
             print(f"обработка уже запущена или база блокировки недоступна: {error}", file=sys.stderr)
